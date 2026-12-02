@@ -25,12 +25,15 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # Typical single/small-batch (10-unit) LCSC / DigiKey reference unit prices (USD)
 EST_UNIT_PRICE = {
     "PJ-002A": 0.45,
+    "MF-MSMF110/16X-2": 0.18,
     "SMBJ15CA": 0.08,
     "AO3407A": 0.06,
     "BZT52C10-7-F": 0.04,
     "RC0603FR-0747KL": 0.01,
     "EEE-FK1E470P": 0.22,
     "CL10B104KB8NNNC": 0.01,
+    "CL10B103KB8NNNC": 0.01,
+    "TAJB107M010RNJ": 0.22,
     "TPS54202DDCR": 0.65,
     "GRM21BR61E106KA73L": 0.06,
     "SRN6045TA-150M": 0.42,
@@ -87,7 +90,8 @@ def expand_refs(ref_str):
 kicad_refs = set()
 with open(KICAD_BOM, "r", encoding="utf-8-sig") as f:
     for row in csv.DictReader(f):
-        kicad_refs.update(expand_refs(row["Refs"]))
+        ref_col = row.get("Refs") or row.get("Reference") or ""
+        kicad_refs.update(expand_refs(ref_col))
 
 # 2. Read curated BOM and verify 100% designator parity
 rows = []

@@ -140,7 +140,24 @@ BUILTIN_3D_FALLBACKS = {
         "${KICAD10_3DMODEL_DIR}/Connector_JST.3dshapes/JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical.step",
         (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (0.0, 0.0, 90.0),
     ),
+    "Fuse_1812_4532Metric": (
+        "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1812_4532Metric.step",
+        (0.0, 0.0, 0.0), (1.0, 1.0, 1.0), (0.0, 0.0, 0.0),
+    ),
 }
+
+# Also patch self-contained Fuse_1812_4532Metric.kicad_mod so KiCad GUI 3D Viewer shows F1 directly!
+fuse_mod_path = os.path.join(PRETTY_DIR, "Fuse_1812_4532Metric.kicad_mod")
+if os.path.exists(fuse_mod_path):
+    with open(fuse_mod_path, "r", encoding="utf-8") as f:
+        ftxt = f.read()
+    ftxt_new = ftxt.replace(
+        "${KICAD10_3DMODEL_DIR}/Fuse.3dshapes/Fuse_1812_4532Metric.step",
+        "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_1812_4532Metric.step",
+    )
+    if ftxt_new != ftxt:
+        with open(fuse_mod_path, "w", encoding="utf-8") as f:
+            f.write(ftxt_new)
 
 
 # ==============================================================================
@@ -408,51 +425,66 @@ PLACEMENT = {
     "J12": (50.90, 29.32, 0, "F"),      # Grove I2C3
     "J11": (50.90, 40.42, 0, "F"),      # Grove I2C4
 
-    # --- Compact Flat SMD Passives & ICs on B.Cu (strictly clear of RF keepout X<7.5, J1 THT pads & M3 holes!) ---
-    # Reverse-polarity protection right behind J1 DC Jack on B.Cu (X >= 17.0 clear of J1 PTH pads X<=13.5!):
-    "D1": (17.50, 45.40, 0, "B"),       # SMBJ15CA TVS right beside J1 pads!
-    "Q1": (16.80, 40.00, 0, "B"),       # AO3407A P-MOSFET right beside D1!
-    "D2": (22.00, 37.80, 0, "B"),       # BZT52C10 10V Zener
-    "R1": (22.20, 40.30, 0, "B"),       # 47k Q1 gate pull-down
-    "C2": (22.20, 42.30, 0, "B"),       # 100nF VIN_PROT HF bypass
+    # --- Compact Flat SMD Passives, PTC Fuse & ICs on B.Cu (strictly clear of RF keepout X<7.5, J1 THT pads & M3 holes!) ---
+    # Block 4.1 Input Protection (PTC Fuse F1 -> TVS D1 -> P-MOSFET Q1 -> D2/R1/C2/C19) directly behind J1 on B.Cu:
+    "F1": (17.90, 41.80, 180, "B"),     # Bourns MF-MSMF110/16X-2 (1812) PTC Fuse right beside J1.1 (Pad1=West VIN_RAW, Pad2=East VIN_FUSED)!
+    "D1": (18.60, 46.30, 180, "B"),     # SMBJ15CA Bidirectional TVS (Pad2=East VIN_FUSED right below F1.2, Pad1=West GND!)
+    "Q1": (23.20, 41.80, 0, "B"),       # AO3407A P-MOSFET (X:[21.12, 25.28], clear of F1 & C25!)
+    "D2": (18.00, 38.00, 0, "B"),       # BZT52C10 10V Zener
+    "R1": (22.60, 38.00, 0, "B"),       # 47k Q1 gate pull-down
+    "C2": (24.10, 44.60, 0, "B"),       # 100nF VIN_PROT HF bypass
+    "C19": (24.10, 46.60, 0, "B"),      # 10nF/50V VIN_PROT HF EMI bypass
 
-    # LDO U3 input/output caps + PWR LED resistor on B.Cu right behind U3:
+    # Block 4.4 LDO U3 input/output caps (incl. 100uF Tantalum Bulk C25 & 100nF C24) + PWR LED resistor on B.Cu:
     "C8": (27.60, 44.50, 0, "B"),       # 10uF LDO input cap
+    "C24": (27.60, 46.80, 0, "B"),      # 100nF LDO input HF bypass
+    "C25": (28.50, 41.50, 0, "B"),      # 100uF/10V Polarized Bulk (3528-21) directly under U3 +3V3 tab!
     "C9": (27.60, 38.50, 0, "B"),       # 22uF LDO output cap
     "C10": (27.60, 36.20, 0, "B"),      # 100nF LDO HF bypass
     "R11": (17.50, 11.80, 0, "B"),      # 470R PWR LED resistor right behind D3
 
-    # Buck feedback/EN & Power-Mux divider/decoupling on B.Cu right behind U1/U2:
+    # Block 4.2 & 4.3 Buck feedback/EN, HF caps C20/C21, Power-Mux VBUS/5V caps C22/C23/C7 on B.Cu:
+    "C22": (57.00, 36.80, 0, "B"),      # 10uF/16V TPS2116 local VBUS decoupling
+    "C23": (61.50, 36.80, 0, "B"),      # 100nF TPS2116 +5V HF bypass
+    "C20": (57.00, 39.80, 0, "B"),      # 100nF/50V TPS54202 VIN HF bypass (TI §10.1)
     "R2": (57.00, 42.50, 0, "B"),       # 100k Buck EN pull-up
     "R3": (61.50, 39.50, 0, "B"),       # 68.0k Buck FB top (on B.Cu away from L1 magnetic field!)
     "R4": (61.50, 42.00, 0, "B"),       # 9.10k Buck FB bot
+    "C21": (61.50, 44.10, 0, "B"),      # 100nF 5V_BUCK output HF bypass
     "R5": (57.00, 45.50, 0, "B"),       # 36.0k TPS2116 PR1 top
     "R6": (57.00, 48.00, 0, "B"),       # 10.0k TPS2116 PR1 bot
     "C7": (61.50, 46.50, 0, "B"),       # 10uF +5V rail cap
 
-    # ESP32-S3 Decoupling & EN/BOOT RC on B.Cu directly behind U4 (X >= 9.0, clear of RF keepout X <= 7.0!):
-    "C11": (12.00, 21.00, 0, "B"),      # 22uF MCU 3V3 bulk directly under U4 3V3 pin!
-    "C12": (12.00, 24.00, 0, "B"),      # 100nF MCU 3V3 HF bypass directly under U4 3V3 pin!
+    # Block 4.5 ESP32-S3 3-Decade Decoupling (C11/C26/C12) & EN/BOOT RC on B.Cu directly behind U4:
+    "C11": (12.00, 19.80, 0, "B"),      # 22uF MCU 3V3 bulk directly under U4 3V3 pin!
+    "C26": (12.00, 22.30, 0, "B"),      # 1uF/16V MCU 3V3 mid-decade RF bypass directly beside C11/C12!
+    "C12": (12.00, 24.60, 0, "B"),      # 100nF MCU 3V3 HF bypass directly under U4 3V3 pin!
     "R7": (12.00, 27.00, 0, "B"),       # 10k EN pull-up
-    "C13": (12.00, 29.50, 0, "B"),      # 1uF EN RC delay cap
+    "C13": (12.00, 29.40, 0, "B"),      # 1uF EN RC delay cap
     "R8": (22.50, 14.50, 0, "B"),       # 10k BOOT pull-up behind SW2
 
-    # NeoPixel level shifter & D13 resistor on B.Cu directly behind D5 / D4:
+    # Block 4.6 USB-C local 10uF VBUS decoupling right behind J2/U5 on B.Cu (clear of J2 PTH & USB diff pair!):
+    "C27": (11.80, 11.80, 0, "B"),      # 10uF/16V USB-C VBUS bulk cap (<= 10uF USB 2.0 inrush spec)
+
+    # Block 4.7 NeoPixel level shifter & D13 resistor on B.Cu directly behind D5 / D4:
     "U6": (22.80, 9.00, 0, "B"),        # SN74LV1T34DBVR right behind D5 WS2812B!
     "C15": (19.00, 8.50, 0, "B"),       # 100nF U6 +5V bypass
     "C16": (26.50, 8.50, 0, "B"),       # 100nF D5 +5V bypass
     "R13": (22.80, 12.20, 0, "B"),      # 10k GPIO45 strapping pull-down
     "R12": (17.50, 14.80, 0, "B"),      # 270R D13 LED resistor behind D4
 
-    # Shared I2C Pull-ups (1.5k) on B.Cu right behind J14/J15:
+    # Block 4.8 Shared I2C Pull-ups (1.5k), Grove/QWIIC 3.3V decoupling (C29/C30), & Servo HF bypass (C28) on B.Cu:
     "R14": (46.80, 10.50, 90, "B"),     # 1.50k I2C_SDA pull-up
     "R15": (46.80, 14.50, 90, "B"),     # 1.50k I2C_SCL pull-up
+    "C29": (46.80, 24.50, 0, "B"),      # 10uF/16V local Grove/QWIIC +3V3 bulk cap
+    "C30": (46.80, 27.00, 0, "B"),      # 100nF local Grove/QWIIC +3V3 HF bypass
+    "C28": (60.00, 13.00, 0, "B"),      # 100nF Servo +5V HF bypass right behind C18 (470uF)
 
     # A0 0-5V Conditioning Circuit (Q[10]: JP1 + R16 + R17 + C17) on B.Cu right near J18.1 (A0) & U4.39:
     "JP1": (47.50, 45.00, 0, "B"),      # 3-pad Solder Jumper accessible on back of PCB!
     "R16": (47.50, 42.00, 0, "B"),      # 6.80k A0 divider top
     "R17": (47.50, 39.50, 0, "B"),      # 10.0k A0 divider bottom
-    "C17": (11.80, 18.00, 0, "B"),      # 100nF A0 ADC filter cap right behind U4.39!
+    "C17": (11.80, 17.20, 0, "B"),      # 100nF A0 ADC filter cap right behind U4.39!
 }
 
 # Fix FID1..FID3 positions (clean staggered corners, zero courtyard overlaps):
@@ -570,8 +602,9 @@ def add_silk_text(txt, lx, ly, size=0.85, thickness=0.14, rot=0.0, layer=pcbnew.
     board.Add(t)
 
 # Board Title & Version (placed cleanly in open silk corridors, zero overlap with PTH holes!)
-add_silk_text("YOLO UNO v1.0", 37.4, 26.8, size=1.15, thickness=0.18, rot=90, layer=pcbnew.B_SilkS)
+add_silk_text("YOLO UNO v1.1", 37.4, 26.8, size=1.15, thickness=0.18, rot=90, layer=pcbnew.B_SilkS)
 add_silk_text("ESP32-S3 CO2037 HCMUT", 39.2, 26.8, size=0.85, thickness=0.14, rot=90, layer=pcbnew.B_SilkS)
+add_silk_text("F1 PTC", 18.0, 39.6, size=0.85, thickness=0.14, rot=0, layer=pcbnew.B_SilkS)
 add_silk_text("VIN:6-12V", 2.5, 43.0, size=0.85, thickness=0.14, rot=90, layer=pcbnew.F_SilkS)
 add_silk_text("RST", 24.0, 49.5, size=0.85, thickness=0.14, rot=0, layer=pcbnew.F_SilkS)
 add_silk_text("BOOT", 22.8, 16.7, size=0.85, thickness=0.14, rot=0, layer=pcbnew.F_SilkS)

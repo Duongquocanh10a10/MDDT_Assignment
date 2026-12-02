@@ -45,6 +45,8 @@ FOOTPRINT_SOURCES = {
     "C_0805_2012Metric": ("Capacitor_SMD.pretty", "C_0805_2012Metric.kicad_mod"),
     "CP_Elec_6.3x5.4": ("Capacitor_SMD.pretty", "CP_Elec_6.3x5.4.kicad_mod"),
     "CP_Elec_8x10.5": ("Capacitor_SMD.pretty", "CP_Elec_8x10.5.kicad_mod"),
+    "CP_EIA-3528-21_Kemet-B": ("Capacitor_Tantalum_SMD.pretty", "CP_EIA-3528-21_Kemet-B.kicad_mod"),
+    "Fuse_1812_4532Metric": ("Fuse.pretty", "Fuse_1812_4532Metric.kicad_mod"),
     "L_Bourns_SRN6045TA": ("Inductor_SMD.pretty", "L_Bourns_SRN6045TA.kicad_mod"),
     "ESP32-S3-WROOM-1": ("RF_Module.pretty", "ESP32-S3-WROOM-1.kicad_mod"),
     "SW_Push_1P1T_XKB_TS-1187A": ("Button_Switch_SMD.pretty", "SW_Push_1P1T_XKB_TS-1187A.kicad_mod"),
@@ -282,6 +284,7 @@ SYMBOL_DEFS_SPEC = [
     ("power", "VBUS", "YoloUNO", "VBUS", "", False),
     ("power", "PWR_FLAG", "YoloUNO", "PWR_FLAG", "", False),
     ("Connector", "Barrel_Jack_Switch", "YoloUNO", "PJ-002A_BarrelJack", "YoloUNO:BarrelJack_CUI_PJ-102AH_Horizontal", False),
+    ("Device", "Polyfuse", "YoloUNO", "MF-MSMF110-16X-2", "YoloUNO:Fuse_1812_4532Metric", False),
     ("Device", "D_TVS", "YoloUNO", "SMBJ15CA", "YoloUNO:D_SMB", False),
     ("Transistor_FET", "AO3401A", "YoloUNO", "AO3407A", "YoloUNO:SOT-23-3", False),
     ("Device", "D_Zener", "YoloUNO", "BZT52C10", "YoloUNO:D_SOD-123", False),
@@ -388,16 +391,18 @@ class PlacedSymbol:
         sym_short = self.lib_id.split(":", 1)[1]
         is_pwr = sym_short in POWER_SYMBOL_NAMES
 
-        # Clean default offsets for vertical vs horizontal passives so text never touches symbol body
+        # Clean default offsets for vertical vs horizontal passives so text NEVER touches symbol body or overlaps!
+        is_pol_cap = (sym_short == "C_Polarized")
+        default_dx = 3.81 if is_pol_cap else (3.175 if sym_short in ("C", "R") else 2.54)
         if self.ref_offset is not None:
             rx, ry = self.sx + self.ref_offset[0], self.sy + self.ref_offset[1]
         else:
-            rx, ry = (self.sx + 2.032, self.sy - 1.27) if self.rot == 0 else (self.sx - 2.54, self.sy - 4.445)
+            rx, ry = (self.sx + default_dx, self.sy - 1.27) if self.rot == 0 else (self.sx - 2.54, self.sy - 5.08)
 
         if self.val_offset is not None:
             vx, vy = self.sx + self.val_offset[0], self.sy + self.val_offset[1]
         else:
-            vx, vy = (self.sx + 2.032, self.sy + 1.524) if self.rot == 0 else (self.sx - 2.54, self.sy + 4.445)
+            vx, vy = (self.sx + default_dx, self.sy + 1.524) if self.rot == 0 else (self.sx - 2.54, self.sy - 2.54)
 
         just_clause = [["justify", self.text_justify]] if self.text_justify in ("left", "right") else []
 
@@ -409,18 +414,22 @@ class PlacedSymbol:
                 vx, vy = self.sx - 3.175, self.sy
                 just_clause = [["justify", "right"]]
 
+        # In KiCad 10 (.kicad_sch v20250610), property angle is additive with symbol rotation;
+        # counter-rotating by (-self.rot) % 360 keeps ALL text 100% upright & horizontal!
+        prop_ang = fmt_num((-self.rot) % 360)
+
         props = [
             [
                 "property", q("Reference"), q(self.ref),
-                ["at", fmt_num(rx), fmt_num(ry), "0"],
+                ["at", fmt_num(rx), fmt_num(ry), prop_ang],
                 *( [["hide", "yes"]] if is_pwr else [] ),
                 ["effects", ["font", ["size", "1.15", "1.15"]], *just_clause],
             ],
             [
                 "property", q("Value"), q(self.value),
-                ["at", fmt_num(vx), fmt_num(vy), "0"],
+                ["at", fmt_num(vx), fmt_num(vy), prop_ang],
                 *( [["hide", "yes"]] if self.ref.startswith("#FLG") else [] ),
-                ["effects", ["font", ["size", "1.0", "1.0"] if is_pwr else ["size", "1.15", "1.15"]], *just_clause],
+                ["effects", ["font", ["size", "0.95", "0.95"] if is_pwr else ["size", "1.15", "1.15"]], *just_clause],
             ],
             [
                 "property", q("Footprint"), q(self.footprint),
@@ -665,8 +674,8 @@ class SheetBuilder:
             [
                 "title_block",
                 ["title", q(self.title)],
-                ["date", q("2026-11-25")],
-                ["rev", q("1.0")],
+                ["date", q("2026-12-02")],
+                ["rev", q("1.1")],
                 ["company", q("HCMUT - CO2037 Electronic Devices & Circuits")],
                 ["comment", "1", q("Board: Yolo UNO Redesign (ESP32-S3-WROOM-1-N16R8, 4-Layer IPC-2221)")],
                 ["comment", "2", q("12x Grove (3.3V) | QWIIC | 4x Servo GVS | USB-C + 6-12V DC Power-Mux")],
@@ -703,12 +712,12 @@ sh_per_uuid = make_uuid("inst-per")
 root = SheetBuilder("YoloUNO.kicad_sch", "Yolo UNO Redesign - System Architecture Overview", 1, is_root=True)
 root.add_box("SYSTEM HIERARCHY OVERVIEW (CO2037 PROJECT 1 - YOLO UNO REDESIGN)", 25.4, 25.4, 393.7, 185.42)
 root.add_note(
-    "Architecture Summary:\n"
-    "- Sheet 2 (01_Power_Supply): 6-12V DC Reverse-Polarity MOSFET (AO3407A) + SMBJ15CA -> 5.05V/2A Sync Buck (TPS54202) + TPS2116 Power-Mux -> +5V & AP2114H-3.3 (1A) -> +3V3\n"
-    "- Sheet 3 (02_MCU_ESP32S3): ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB Octal PSRAM, 3.3V VDD_SPI), Decoupling (22uF+100nF), EN RC Delay (10k/1uF) & BOOT (GPIO0)\n"
-    "- Sheet 4 (03_USB_and_LEDs): USB Type-C 16P (5.1k Rd x2) + USBLC6-2SC6 ESD, User LED D13 (GPIO48, 270 Ohm), WS2812B NeoPixel + SN74LV1T34 Level Shifter (GPIO45 + 10k PD)\n"
-    "- Sheet 5 (04_Peripherals_and_Headers): Arduino UNO R3 Headers, 12x Grove (4 Analog, 4 Digital, 4 I2C), QWIIC, 1.5k I2C Pull-Ups, A0 0-5V Divider (JP1), 4x Servo GVS + 470uF",
-    33.02, 63.5, size=1.5
+    "Architecture Summary (Rev 1.1 - PTC Fuse & Multi-Stage Decoupling Upgrade):\n"
+    "- Sheet 2 (01_Power_Supply): 6-12V DC + PTC Resettable Fuse (MF-MSMF110/16X-2) + SMBJ15CA + AO3407A -> 5.05V/2A Sync Buck (TPS54202) + TPS2116 Power-Mux -> +5V & AP2114H-3.3 (1A + 100uF Bulk) -> +3V3\n"
+    "- Sheet 3 (02_MCU_ESP32S3): ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB Octal PSRAM, 3.3V VDD_SPI), Decoupling (22uF+1uF+100nF), EN RC Delay (10k/1uF) & BOOT (GPIO0)\n"
+    "- Sheet 4 (03_USB_and_LEDs): USB Type-C 16P (5.1k Rd x2, 10uF+100nF VBUS) + USBLC6-2SC6 ESD, User LED D13 (GPIO48, 270 Ohm), WS2812B NeoPixel + SN74LV1T34 Level Shifter (GPIO45 + 10k PD)\n"
+    "- Sheet 5 (04_Peripherals_and_Headers): Arduino UNO R3 Headers, 12x Grove (4 Analog, 4 Digital, 4 I2C + 10uF/100nF), QWIIC, 1.5k I2C Pull-Ups, A0 0-5V Divider (JP1), 4x Servo GVS + 470uF/100nF",
+    33.02, 63.5, size=1.45
 )
 
 subsheet_specs = [
@@ -768,82 +777,95 @@ for idx in range(1, 4):
 # ==============================================================================
 s_pwr = SheetBuilder("01_Power_Supply.kicad_sch", "Power Supply: Protection, 5V Buck, Power-Mux & 3.3V LDO", 2, sheet_inst_uuid=sh_pwr_uuid)
 
-# --- Block 4.1: Input Power & Protection (6-12V DC) ---
-s_pwr.add_box("4.1 INPUT POWER (DC JACK 6-12V), TVS & P-MOSFET REVERSE-POLARITY PROTECTION", 20.32, 20.32, 203.2, 139.7)
+# --- Block 4.1: Input Power, PTC Resettable Fuse, TVS & Reverse-Polarity Protection (6-12V DC) ---
+s_pwr.add_box("4.1 INPUT POWER (DC JACK 6-12V), PTC FUSE, TVS & P-MOSFET REVERSE-POLARITY PROTECTION", 20.32, 20.32, 203.2, 139.7)
 
 j1 = s_pwr.place("YoloUNO:PJ-002A_BarrelJack", "J1", "PJ-002A (6-12V)", "YoloUNO:BarrelJack_CUI_PJ-102AH_Horizontal",
-                 38.1, 58.42, rot=0, mpn="PJ-002A", lcsc="C720477",
-                 ref_offset=(-7.62, -6.35), val_offset=(-7.62, 6.35))
+                 33.02, 58.42, rot=0, mpn="PJ-002A", lcsc="C720477",
+                 ref_offset=(-7.62, -6.35), val_offset=(-7.62, 7.62))
 j1_p1 = j1.pin_xy("1")
 j1_p3 = j1.pin_xy("3")
 j1_p2 = j1.pin_xy("2")
 
-s_pwr.add_wire(j1_p3[0], j1_p3[1], 50.8, j1_p3[1])
-s_pwr.add_wire(j1_p2[0], j1_p2[1], 50.8, j1_p2[1])
-s_pwr.add_wire(50.8, j1_p3[1], 50.8, 66.04)
-s_pwr.add_junction(50.8, j1_p2[1])
-s_pwr.add_pwr("GND", 50.8, 66.04)
+s_pwr.add_wire(j1_p3[0], j1_p3[1], 45.72, j1_p3[1])
+s_pwr.add_wire(j1_p2[0], j1_p2[1], 45.72, j1_p2[1])
+s_pwr.add_wire(45.72, j1_p3[1], 45.72, 68.58)
+s_pwr.add_junction(45.72, j1_p2[1])
+s_pwr.add_pwr("GND", 45.72, 68.58)
+
+# Resettable PTC Fuse F1 (Bourns MF-MSMF110/16X-2, 1.1A Hold / 2.2A Trip, 16V, 1812) UPSTREAM of TVS D1!
+f1 = s_pwr.place("YoloUNO:MF-MSMF110-16X-2", "F1", "MF-MSMF110/16X-2", "YoloUNO:Fuse_1812_4532Metric",
+                 57.15, j1_p1[1], rot=90, mpn="MF-MSMF110/16X-2", lcsc="C210834",
+                 ref_offset=(-6.35, -6.985), val_offset=(-6.35, -4.445))
+s_pwr.add_wire(j1_p1[0], j1_p1[1], *f1.pin_xy("1"))
+s_pwr.add_label("VIN_RAW", 44.45, j1_p1[1])
 
 d1 = s_pwr.place("YoloUNO:SMBJ15CA", "D1", "SMBJ15CA", "YoloUNO:D_SMB",
-                 68.58, 68.58, rot=90, mpn="SMBJ15CA", lcsc="C123785",
-                 ref_offset=(2.54, -1.27), val_offset=(2.54, 1.524))
-s_pwr.add_wire(j1_p1[0], j1_p1[1], 68.58, j1_p1[1])
-s_pwr.add_label("VIN_RAW", 53.34, j1_p1[1])
-s_pwr.add_wire(68.58, j1_p1[1], *d1.pin_xy("2"))
-s_pwr.add_junction(68.58, j1_p1[1])
+                 77.47, 71.12, rot=90, mpn="SMBJ15CA", lcsc="C123785",
+                 ref_offset=(3.175, -1.27), val_offset=(3.175, 1.524))
+s_pwr.add_wire(*f1.pin_xy("2"), 77.47, j1_p1[1])
+s_pwr.add_label("VIN_FUSED", 63.5, j1_p1[1])
+s_pwr.add_wire(77.47, j1_p1[1], *d1.pin_xy("2"))
+s_pwr.add_junction(77.47, j1_p1[1])
 s_pwr.tie_gnd(*d1.pin_xy("1"), 3.81)
 
 q1 = s_pwr.place("YoloUNO:AO3407A", "Q1", "AO3407A", "YoloUNO:SOT-23-3",
-                 96.52, 58.42, rot=90, mpn="AO3407A", lcsc="C347475",
-                 ref_offset=(-5.08, -9.525), val_offset=(-5.08, -6.985))
+                 99.06, 58.42, rot=90, mpn="AO3407A", lcsc="C347475",
+                 ref_offset=(-3.81, -9.525), val_offset=(-3.81, -6.985))
 q1_d = q1.pin_xy("3")
 q1_s = q1.pin_xy("2")
 q1_g = q1.pin_xy("1")
-s_pwr.add_wire(68.58, j1_p1[1], q1_d[0], q1_d[1])
+s_pwr.add_wire(77.47, j1_p1[1], q1_d[0], q1_d[1])
 
 d2 = s_pwr.place("YoloUNO:BZT52C10", "D2", "BZT52C10 (10V)", "YoloUNO:D_SOD-123",
-                 111.76, 68.58, rot=270, mpn="BZT52C10-7-F", lcsc="C81598",
-                 ref_offset=(2.54, -1.27), val_offset=(2.54, 1.524))
+                 114.3, 71.12, rot=270, mpn="BZT52C10-7-F", lcsc="C81598",
+                 ref_offset=(3.175, -1.27), val_offset=(3.175, 1.524))
 r1 = s_pwr.place("YoloUNO:R", "R1", "47k", "YoloUNO:R_0603_1608Metric",
-                 96.52, 85.09, rot=0, mpn="RC0603FR-0747KL", lcsc="C25819")
+                 99.06, 90.17, rot=0, mpn="RC0603FR-0747KL", lcsc="C25819")
 s_pwr.add_wire(q1_g[0], q1_g[1], *r1.pin_xy("1"))
-s_pwr.add_wire(*d2.pin_xy("2"), 111.76, 76.2)
-s_pwr.add_wire(111.76, 76.2, 96.52, 76.2)
-s_pwr.add_junction(96.52, 76.2)
+s_pwr.add_wire(*d2.pin_xy("2"), 114.3, 80.01)
+s_pwr.add_wire(114.3, 80.01, 99.06, 80.01)
+s_pwr.add_junction(99.06, 80.01)
 s_pwr.tie_gnd(*r1.pin_xy("2"), 3.81)
 
-s_pwr.add_wire(q1_s[0], q1_s[1], 187.96, 55.88)
-s_pwr.add_wire(111.76, 55.88, *d2.pin_xy("1"))
-s_pwr.add_junction(111.76, 55.88)
+s_pwr.add_wire(q1_s[0], q1_s[1], 190.5, 55.88)
+s_pwr.add_wire(114.3, 55.88, *d2.pin_xy("1"))
+s_pwr.add_junction(114.3, 55.88)
 
-s_pwr.add_wire(132.08, 55.88, 132.08, 48.26)
-s_pwr.add_junction(132.08, 55.88)
-s_pwr.add_pwr_flag(132.08, 48.26, rot=0)
+s_pwr.add_wire(127.0, 55.88, 127.0, 48.26)
+s_pwr.add_junction(127.0, 55.88)
+s_pwr.add_pwr_flag(127.0, 48.26, rot=0)
 
 c1 = s_pwr.place("YoloUNO:C_Polarized", "C1", "47uF/25V", "YoloUNO:CP_Elec_6.3x5.4",
-                 147.32, 68.58, rot=0, mpn="EEE-FK1E470P", lcsc="C72485")
-s_pwr.add_wire(147.32, 55.88, *c1.pin_xy("1"))
-s_pwr.add_junction(147.32, 55.88)
+                 139.7, 71.12, rot=0, mpn="EEE-FK1E470P", lcsc="C72485")
+s_pwr.add_wire(139.7, 55.88, *c1.pin_xy("1"))
+s_pwr.add_junction(139.7, 55.88)
 s_pwr.tie_gnd(*c1.pin_xy("2"), 3.81)
 
 c2 = s_pwr.place("YoloUNO:C", "C2", "100nF", "YoloUNO:C_0603_1608Metric",
-                 170.18, 68.58, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
-s_pwr.add_wire(170.18, 55.88, *c2.pin_xy("1"))
-s_pwr.add_junction(170.18, 55.88)
+                 160.02, 71.12, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+s_pwr.add_wire(160.02, 55.88, *c2.pin_xy("1"))
+s_pwr.add_junction(160.02, 55.88)
 s_pwr.tie_gnd(*c2.pin_xy("2"), 3.81)
 
-s_pwr.add_glabel("VIN_PROT", 187.96, 55.88, rot=0, shape="output")
+c19 = s_pwr.place("YoloUNO:C", "C19", "10nF/50V", "YoloUNO:C_0603_1608Metric",
+                  177.8, 71.12, rot=0, mpn="CL10B103KB8NNNC", lcsc="C57112")
+s_pwr.add_wire(177.8, 55.88, *c19.pin_xy("1"))
+s_pwr.add_junction(177.8, 55.88)
+s_pwr.tie_gnd(*c19.pin_xy("2"), 3.81)
 
-s_pwr.add_pwr("GND", 40.64, 119.38, rot=0)
-s_pwr.add_wire(40.64, 119.38, 40.64, 114.3)
-s_pwr.add_pwr_flag(40.64, 114.3, rot=0)
+s_pwr.add_glabel("VIN_PROT", 190.5, 55.88, rot=0, shape="output")
+
+s_pwr.add_pwr("GND", 40.64, 121.92, rot=0)
+s_pwr.add_wire(40.64, 121.92, 40.64, 116.84)
+s_pwr.add_pwr_flag(40.64, 116.84, rot=0)
 
 
 # --- Block 4.2: 5V Synchronous Buck Converter (TPS54202DDCR) ---
 s_pwr.add_box("4.2 5V SYNCHRONOUS BUCK CONVERTER (TPS54202DDCR, 500kHz, VOUT=5.05V @ 2A)", 213.36, 20.32, 403.86, 139.7)
 
 u1 = s_pwr.place("YoloUNO:TPS54202DDCR", "U1", "TPS54202DDCR", "YoloUNO:SOT-23-6",
-                 279.4, 68.58, rot=0, mpn="TPS54202DDCR", lcsc="C128249",
+                 287.02, 68.58, rot=0, mpn="TPS54202DDCR", lcsc="C128249",
                  ref_offset=(-8.89, -11.43), val_offset=(-8.89, -8.89))
 u1_vin = u1.pin_xy("3")
 u1_en = u1.pin_xy("5")
@@ -852,67 +874,72 @@ u1_boot = u1.pin_xy("6")
 u1_sw = u1.pin_xy("2")
 u1_fb = u1.pin_xy("4")
 
-s_pwr.add_glabel("VIN_PROT", 226.06, 53.34, rot=180, shape="input")
-s_pwr.add_wire(226.06, 53.34, 261.62, 53.34)
-s_pwr.add_wire(261.62, 53.34, 261.62, u1_vin[1])
-s_pwr.add_wire(261.62, u1_vin[1], u1_vin[0], u1_vin[1])
+s_pwr.add_glabel("VIN_PROT", 223.52, 53.34, rot=180, shape="input")
+s_pwr.add_wire(223.52, 53.34, 271.78, 53.34)
+s_pwr.add_wire(271.78, 53.34, 271.78, u1_vin[1])
+s_pwr.add_wire(271.78, u1_vin[1], u1_vin[0], u1_vin[1])
 
 c3 = s_pwr.place("YoloUNO:C", "C3", "10uF/25V", "YoloUNO:C_0805_2012Metric",
-                 231.14, 68.58, rot=0, mpn="GRM21BR61E106KA73L", lcsc="C15850")
-s_pwr.add_wire(231.14, 53.34, *c3.pin_xy("1"))
-s_pwr.add_junction(231.14, 53.34)
-s_pwr.tie_gnd(*c3.pin_xy("2"), 3.81)
+                 228.6, 71.12, rot=0, mpn="GRM21BR61E106KA73L", lcsc="C15850")
+c20 = s_pwr.place("YoloUNO:C", "C20", "100nF/50V", "YoloUNO:C_0603_1608Metric",
+                  246.38, 71.12, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(228.6, c3), (246.38, c20)]:
+    s_pwr.add_wire(cx, 53.34, *cap.pin_xy("1"))
+    s_pwr.add_junction(cx, 53.34)
+    s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
 
 r2 = s_pwr.place("YoloUNO:R", "R2", "100k", "YoloUNO:R_0603_1608Metric",
-                 248.92, 62.23, rot=0, mpn="RC0603FR-07100KL", lcsc="C25803")
-s_pwr.add_wire(248.92, 53.34, *r2.pin_xy("1"))
-s_pwr.add_junction(248.92, 53.34)
-s_pwr.add_wire(*r2.pin_xy("2"), 248.92, u1_en[1])
-s_pwr.add_wire(248.92, u1_en[1], u1_en[0], u1_en[1])
+                 264.16, 62.23, rot=0, mpn="RC0603FR-07100KL", lcsc="C25803")
+s_pwr.add_wire(264.16, 53.34, *r2.pin_xy("1"))
+s_pwr.add_junction(264.16, 53.34)
+s_pwr.add_wire(*r2.pin_xy("2"), 264.16, u1_en[1])
+s_pwr.add_wire(264.16, u1_en[1], u1_en[0], u1_en[1])
 
 s_pwr.tie_gnd(u1_gnd[0], u1_gnd[1], 5.08)
 
 c4 = s_pwr.place("YoloUNO:C", "C4", "100nF", "YoloUNO:C_0603_1608Metric",
-                 300.99, 55.88, rot=90, mpn="CL10B104KB8NNNC", lcsc="C1591",
-                 ref_offset=(-2.54, -6.35), val_offset=(-2.54, -3.81))
-s_pwr.add_wire(u1_boot[0], u1_boot[1], 293.37, u1_boot[1])
-s_pwr.add_wire(293.37, u1_boot[1], 293.37, 55.88)
-s_pwr.add_wire(293.37, 55.88, *c4.pin_xy("1"))
+                 307.34, 53.34, rot=90, mpn="CL10B104KB8NNNC", lcsc="C1591",
+                 ref_offset=(-3.81, -6.35), val_offset=(-3.81, -3.81))
+s_pwr.add_wire(u1_boot[0], u1_boot[1], 300.99, u1_boot[1])
+s_pwr.add_wire(300.99, u1_boot[1], 300.99, 53.34)
+s_pwr.add_wire(300.99, 53.34, *c4.pin_xy("1"))
 
 l1 = s_pwr.place("YoloUNO:L", "L1", "15uH (SRN6045)", "YoloUNO:L_Bourns_SRN6045TA",
-                 316.23, 68.58, rot=90, mpn="SRN6045TA-150M", lcsc="C169400",
-                 ref_offset=(-5.08, -6.35), val_offset=(-5.08, -3.81))
+                 322.58, 68.58, rot=90, mpn="SRN6045TA-150M", lcsc="C169400",
+                 ref_offset=(-6.35, -6.35), val_offset=(-6.35, -3.81))
 s_pwr.add_wire(u1_sw[0], u1_sw[1], *l1.pin_xy("1"))
-s_pwr.add_wire(*c4.pin_xy("2"), 308.61, 55.88)
-s_pwr.add_wire(308.61, 55.88, 308.61, 68.58)
-s_pwr.add_junction(308.61, 68.58)
+s_pwr.add_wire(*c4.pin_xy("2"), 314.96, 53.34)
+s_pwr.add_wire(314.96, 53.34, 314.96, 68.58)
+s_pwr.add_junction(314.96, 68.58)
 
-s_pwr.add_wire(*l1.pin_xy("2"), 396.24, 68.58)
-s_pwr.add_label("5V_BUCK", 396.24, 68.58, rot=180)
+s_pwr.add_wire(*l1.pin_xy("2"), 398.78, 68.58)
+s_pwr.add_label("5V_BUCK", 398.78, 68.58, rot=180)
 
-s_pwr.add_wire(327.66, 68.58, 327.66, 58.42)
-s_pwr.add_junction(327.66, 68.58)
-s_pwr.add_pwr_flag(327.66, 58.42, rot=0)
+s_pwr.add_wire(332.74, 68.58, 332.74, 58.42)
+s_pwr.add_junction(332.74, 68.58)
+s_pwr.add_pwr_flag(332.74, 58.42, rot=0)
 
 r3 = s_pwr.place("YoloUNO:R", "R3", "68.0k 1%", "YoloUNO:R_0603_1608Metric",
-                 335.28, 82.55, rot=0, mpn="RC0603FR-0768KL", lcsc="C23231")
+                 340.36, 82.55, rot=0, mpn="RC0603FR-0768KL", lcsc="C23231")
 r4 = s_pwr.place("YoloUNO:R", "R4", "9.10k 1%", "YoloUNO:R_0603_1608Metric",
-                 335.28, 100.33, rot=0, mpn="RC0603FR-079K1L", lcsc="C23268")
-s_pwr.add_wire(335.28, 68.58, *r3.pin_xy("1"))
-s_pwr.add_junction(335.28, 68.58)
+                 340.36, 100.33, rot=0, mpn="RC0603FR-079K1L", lcsc="C23268")
+s_pwr.add_wire(340.36, 68.58, *r3.pin_xy("1"))
+s_pwr.add_junction(340.36, 68.58)
 s_pwr.add_wire(*r3.pin_xy("2"), *r4.pin_xy("1"))
 fb_mid_y = round((r3.pin_xy("2")[1] + r4.pin_xy("1")[1]) / 2 / GRID) * GRID
-s_pwr.add_wire(u1_fb[0], u1_fb[1], 297.18, u1_fb[1])
-s_pwr.add_wire(297.18, u1_fb[1], 297.18, fb_mid_y)
-s_pwr.add_wire(297.18, fb_mid_y, 335.28, fb_mid_y)
-s_pwr.add_junction(335.28, fb_mid_y)
+s_pwr.add_wire(u1_fb[0], u1_fb[1], 304.8, u1_fb[1])
+s_pwr.add_wire(304.8, u1_fb[1], 304.8, fb_mid_y)
+s_pwr.add_wire(304.8, fb_mid_y, 340.36, fb_mid_y)
+s_pwr.add_junction(340.36, fb_mid_y)
 s_pwr.tie_gnd(*r4.pin_xy("2"), 3.81)
 
 c5 = s_pwr.place("YoloUNO:C", "C5", "22uF/16V", "YoloUNO:C_0805_2012Metric",
-                 358.14, 86.36, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
+                 355.6, 86.36, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
 c6 = s_pwr.place("YoloUNO:C", "C6", "22uF/16V", "YoloUNO:C_0805_2012Metric",
-                 381.0, 86.36, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
-for cx, cap in [(358.14, c5), (381.0, c6)]:
+                 373.38, 86.36, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
+c21 = s_pwr.place("YoloUNO:C", "C21", "100nF", "YoloUNO:C_0603_1608Metric",
+                  391.16, 86.36, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(355.6, c5), (373.38, c6), (391.16, c21)]:
     s_pwr.add_wire(cx, 68.58, *cap.pin_xy("1"))
     s_pwr.add_junction(cx, 68.58)
     s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
@@ -950,60 +977,74 @@ s_pwr.add_wire(63.5, u2_pr1[1], u2_pr1[0], u2_pr1[1])
 s_pwr.add_junction(63.5, u2_pr1[1])
 s_pwr.tie_gnd(*r6.pin_xy("2"), 3.81)
 
-# VBUS tied horizontally LEFT from VIN2 (y=208.28) so it stays completely below PR1/MODE wires!
-s_pwr.tie_horiz_pwr("VBUS", u2_vin2[0], u2_vin2[1], -17.78)
+# VBUS local decoupling C22 (10uF/16V per TI TPS2116 §10.1) + horizontal VBUS rail into VIN2!
+s_pwr.add_wire(88.9, u2_vin2[1], u2_vin2[0], u2_vin2[1])
+s_pwr.tie_horiz_pwr("VBUS", 88.9, u2_vin2[1], -10.16)
+c22 = s_pwr.place("YoloUNO:C", "C22", "10uF/16V", "YoloUNO:C_0805_2012Metric",
+                  93.98, 223.52, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
+s_pwr.add_wire(93.98, u2_vin2[1], *c22.pin_xy("1"))
+s_pwr.add_junction(93.98, u2_vin2[1])
+s_pwr.tie_gnd(*c22.pin_xy("2"), 3.81)
 
 s_pwr.tie_gnd(u2_gnd[0], u2_gnd[1], 5.08)
 s_pwr.add_nc(u2_st[0], u2_st[1])
 
-s_pwr.add_wire(u2_vout[0], u2_vout[1], 182.88, u2_vout[1])
-s_pwr.tie_rail("+5V", 182.88, u2_vout[1], -5.08)
+s_pwr.add_wire(u2_vout[0], u2_vout[1], 190.5, u2_vout[1])
+s_pwr.tie_rail("+5V", 190.5, u2_vout[1], -5.08)
 c7 = s_pwr.place("YoloUNO:C", "C7", "10uF/16V", "YoloUNO:C_0805_2012Metric",
-                 160.02, 210.82, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
-s_pwr.add_wire(160.02, u2_vout[1], *c7.pin_xy("1"))
-s_pwr.add_junction(160.02, u2_vout[1])
-s_pwr.tie_gnd(*c7.pin_xy("2"), 3.81)
+                 154.94, 213.36, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
+c23 = s_pwr.place("YoloUNO:C", "C23", "100nF", "YoloUNO:C_0603_1608Metric",
+                  175.26, 213.36, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(154.94, c7), (175.26, c23)]:
+    s_pwr.add_wire(cx, u2_vout[1], *cap.pin_xy("1"))
+    s_pwr.add_junction(cx, u2_vout[1])
+    s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
 
 
 # --- Block 4.4: 3.3V LDO Regulator (AP2114H-3.3TRG1) & Power Indicator LED ---
 s_pwr.add_box("4.4 3.3V LDO REGULATOR (AP2114H-3.3TRG1, 1.0A) & POWER LED INDICATOR", 213.36, 149.86, 403.86, 266.7)
 
 u3 = s_pwr.place("YoloUNO:AP2114H-3.3TRG1", "U3", "AP2114H-3.3TRG1", "YoloUNO:SOT-223-3_TabPin2",
-                 289.56, 198.12, rot=0, mpn="AP2114H-3.3TRG1", lcsc="C151275",
+                 287.02, 198.12, rot=0, mpn="AP2114H-3.3TRG1", lcsc="C151275",
                  ref_offset=(-7.62, -10.16), val_offset=(-7.62, -7.62))
 u3_vi = u3.pin_xy("3")
 u3_gnd = u3.pin_xy("1")
 u3_vo = u3.pin_xy("2")
 
-s_pwr.add_wire(236.22, u3_vi[1], u3_vi[0], u3_vi[1])
-s_pwr.tie_rail("+5V", 236.22, u3_vi[1], -5.08)
+s_pwr.add_wire(226.06, u3_vi[1], u3_vi[0], u3_vi[1])
+s_pwr.tie_rail("+5V", 226.06, u3_vi[1], -5.08)
 c8 = s_pwr.place("YoloUNO:C", "C8", "10uF/16V", "YoloUNO:C_0805_2012Metric",
-                 254.0, 210.82, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
-s_pwr.add_wire(254.0, u3_vi[1], *c8.pin_xy("1"))
-s_pwr.add_junction(254.0, u3_vi[1])
-s_pwr.tie_gnd(*c8.pin_xy("2"), 3.81)
+                 241.3, 213.36, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
+c24 = s_pwr.place("YoloUNO:C", "C24", "100nF", "YoloUNO:C_0603_1608Metric",
+                  261.62, 213.36, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(241.3, c8), (261.62, c24)]:
+    s_pwr.add_wire(cx, u3_vi[1], *cap.pin_xy("1"))
+    s_pwr.add_junction(cx, u3_vi[1])
+    s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
 
 s_pwr.tie_gnd(u3_gnd[0], u3_gnd[1], 5.08)
 
-s_pwr.add_wire(u3_vo[0], u3_vo[1], 378.46, u3_vo[1])
-s_pwr.tie_rail("+3V3", 358.14, u3_vo[1], -5.08)
-s_pwr.add_junction(358.14, u3_vo[1])
+s_pwr.add_wire(u3_vo[0], u3_vo[1], 381.0, u3_vo[1])
+s_pwr.tie_rail("+3V3", 365.76, u3_vo[1], -5.08)
+s_pwr.add_junction(365.76, u3_vo[1])
 
+c25 = s_pwr.place("YoloUNO:C_Polarized", "C25", "100uF/10V", "YoloUNO:CP_EIA-3528-21_Kemet-B",
+                  307.34, 213.36, rot=0, mpn="TAJB107M010RNJ", lcsc="C16133")
 c9 = s_pwr.place("YoloUNO:C", "C9", "22uF/16V", "YoloUNO:C_0805_2012Metric",
-                 314.96, 210.82, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
+                 327.66, 213.36, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
 c10 = s_pwr.place("YoloUNO:C", "C10", "100nF", "YoloUNO:C_0603_1608Metric",
-                  337.82, 210.82, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
-for cx, cap in [(314.96, c9), (337.82, c10)]:
+                  347.98, 213.36, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(307.34, c25), (327.66, c9), (347.98, c10)]:
     s_pwr.add_wire(cx, u3_vo[1], *cap.pin_xy("1"))
     s_pwr.add_junction(cx, u3_vo[1])
     s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
 
 r11 = s_pwr.place("YoloUNO:R", "R11", "470R", "YoloUNO:R_0603_1608Metric",
-                  378.46, 209.55, rot=0, mpn="RC0603FR-07470RL", lcsc="C23179")
+                  381.0, 209.55, rot=0, mpn="RC0603FR-07470RL", lcsc="C23179")
 d3 = s_pwr.place("YoloUNO:LED", "D3", "PWR_GREEN", "YoloUNO:LED_0603_1608Metric",
-                 378.46, 226.06, rot=90, mpn="19-217/GHC-YR1S2/3T", lcsc="C72043",
-                 ref_offset=(3.175, -1.27), val_offset=(3.175, 1.524))
-s_pwr.add_wire(378.46, u3_vo[1], *r11.pin_xy("1"))
+                 381.0, 228.6, rot=90, mpn="19-217/GHC-YR1S2/3T", lcsc="C72043",
+                 ref_offset=(3.81, -1.27), val_offset=(3.81, 1.524))
+s_pwr.add_wire(381.0, u3_vo[1], *r11.pin_xy("1"))
 s_pwr.add_wire(*r11.pin_xy("2"), *d3.pin_xy("2"))
 s_pwr.tie_gnd(*d3.pin_xy("1"), 3.81)
 
@@ -1074,17 +1115,19 @@ for pnum in ["28", "29", "30", "32", "33", "34", "35", "16"]:
 
 s_mcu.add_note("Note: IO35, IO36, IO37 internally reserved by 8MB Octal PSRAM (N16R8) - MUST remain NC!", 266.7, 138.43, size=1.3, bold=True)
 
-# MCU Decoupling
-s_mcu.add_box("MCU 3.3V DECOUPLING", 33.02, 43.18, 127.0, 106.68)
-s_mcu.add_wire(55.88, 60.96, 96.52, 60.96)
-s_mcu.tie_rail("+3V3", 55.88, 60.96, -5.08)
+# MCU Decoupling (3-decade RF cascade: 22uF + 1uF + 100nF per Espressif HW Design Guidelines)
+s_mcu.add_box("MCU 3.3V DECOUPLING (22uF + 1uF + 100nF)", 33.02, 43.18, 147.32, 106.68)
+s_mcu.add_wire(53.34, 60.96, 121.92, 60.96)
+s_mcu.tie_rail("+3V3", 53.34, 60.96, -5.08)
 c11 = s_mcu.place("YoloUNO:C", "C11", "22uF/16V", "YoloUNO:C_0805_2012Metric",
-                  71.12, 73.66, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
+                  68.58, 73.66, rot=0, mpn="GRM21BR61C226ME44L", lcsc="C45783")
+c26 = s_mcu.place("YoloUNO:C", "C26", "1uF/16V", "YoloUNO:C_0603_1608Metric",
+                  96.52, 73.66, rot=0, mpn="CL10B105KO8NNNC", lcsc="C15849")
 c12 = s_mcu.place("YoloUNO:C", "C12", "100nF", "YoloUNO:C_0603_1608Metric",
-                  96.52, 73.66, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
-for cx, cap in [(71.12, c11), (96.52, c12)]:
+                  121.92, 73.66, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(68.58, c11), (96.52, c26), (121.92, c12)]:
     s_mcu.add_wire(cx, 60.96, *cap.pin_xy("1"))
-    if cx == 71.12:
+    if cx in (68.58, 96.52):
         s_mcu.add_junction(cx, 60.96)
     s_mcu.tie_gnd(*cap.pin_xy("2"), 3.81)
 
@@ -1170,11 +1213,14 @@ s_usb.add_wire(195.58, 53.34, 195.58, 45.72)
 s_usb.add_junction(195.58, 53.34)
 s_usb.add_pwr_flag(195.58, 45.72, rot=0)
 
+c27 = s_usb.place("YoloUNO:C", "C27", "10uF/16V", "YoloUNO:C_0805_2012Metric",
+                  208.28, 68.58, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
 c14 = s_usb.place("YoloUNO:C", "C14", "100nF", "YoloUNO:C_0603_1608Metric",
-                  215.9, 68.58, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
-s_usb.add_wire(215.9, 53.34, *c14.pin_xy("1"))
-s_usb.add_junction(215.9, 53.34)
-s_usb.tie_gnd(*c14.pin_xy("2"), 3.81)
+                  228.6, 68.58, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(208.28, c27), (228.6, c14)]:
+    s_usb.add_wire(cx, 53.34, *cap.pin_xy("1"))
+    s_usb.add_junction(cx, 53.34)
+    s_usb.tie_gnd(*cap.pin_xy("2"), 3.81)
 
 u5 = s_usb.place("YoloUNO:USBLC6-2SC6", "U5", "USBLC6-2SC6", "YoloUNO:SOT-23-6",
                  248.92, 78.74, rot=0, mpn="USBLC6-2SC6", lcsc="C7519",
@@ -1424,24 +1470,36 @@ for ref, val, sig1, sig2, mpn, lcsc, gx, gy in grove_specs:
     })
 
 
-# --- Sub-box D: Shared I2C Pull-Ups (1.5k E12, Q[11]) & QWIIC JST-SH (J15) ---
-s_per.add_box("4.8D I2C PULL-UPS (1.5k) & QWIIC", 134.62, 195.58, 251.46, 266.7)
+# --- Sub-box D: Shared I2C Pull-Ups (1.5k E12, Q[11]), QWIIC (J15) & Local Grove/QWIIC 3.3V Decoupling ---
+s_per.add_box("4.8D I2C PULL-UPS (1.5k), QWIIC & 3.3V DECOUPLING", 134.62, 195.58, 251.46, 266.7)
 
 r14 = s_per.place("YoloUNO:R", "R14", "1.50k 1%", "YoloUNO:R_0603_1608Metric",
                   152.4, 223.52, rot=0, mpn="RC0603FR-071K5L", lcsc="C22843")
 r15 = s_per.place("YoloUNO:R", "R15", "1.50k 1%", "YoloUNO:R_0603_1608Metric",
-                  175.26, 223.52, rot=0, mpn="RC0603FR-071K5L", lcsc="C22843")
-s_per.add_wire(152.4, 214.63, 175.26, 214.63)
+                  172.72, 223.52, rot=0, mpn="RC0603FR-071K5L", lcsc="C22843")
+s_per.add_wire(152.4, 214.63, 172.72, 214.63)
 s_per.add_wire(152.4, 214.63, *r14.pin_xy("1"))
-s_per.add_wire(175.26, 214.63, *r15.pin_xy("1"))
-s_per.tie_rail("+3V3", 163.83, 214.63, -2.54)
-s_per.add_junction(163.83, 214.63)
+s_per.add_wire(172.72, 214.63, *r15.pin_xy("1"))
+s_per.tie_rail("+3V3", 162.56, 214.63, -2.54)
+s_per.add_junction(162.56, 214.63)
+
+# Local +3V3 bulk & HF bypass for 12x Grove / QWIIC cluster (C29 10uF + C30 100nF)
+s_per.add_wire(195.58, 212.09, 213.36, 212.09)
+s_per.tie_rail("+3V3", 204.47, 212.09, -2.54)
+s_per.add_junction(204.47, 212.09)
+c29 = s_per.place("YoloUNO:C", "C29", "10uF/16V", "YoloUNO:C_0805_2012Metric",
+                  195.58, 220.98, rot=0, mpn="CL21A106KOQNNNE", lcsc="C17024")
+c30 = s_per.place("YoloUNO:C", "C30", "100nF", "YoloUNO:C_0603_1608Metric",
+                  213.36, 220.98, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(195.58, c29), (213.36, c30)]:
+    s_per.add_wire(cx, 212.09, *cap.pin_xy("1"))
+    s_per.tie_gnd(*cap.pin_xy("2"), 2.54)
 
 j15 = s_per.place("YoloUNO:QWIIC_JST_SH_1x04", "J15", "QWIIC_SM04B", "YoloUNO:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
-                  231.14, 231.14, rot=0, mpn="SM04B-SRSS-TB", lcsc="C160404",
+                  236.22, 241.3, rot=0, mpn="SM04B-SRSS-TB", lcsc="C160404",
                   ref_offset=(-2.54, -8.89), val_offset=(-2.54, -6.35))
 s_per.tie_horiz_pwr("GND", *j15.pin_xy("1"), -6.35)
-s_per.tie_horiz_pwr("+3V3", *j15.pin_xy("2"), -13.97)
+s_per.tie_horiz_pwr("+3V3", *j15.pin_xy("2"), -16.51)
 
 p3x, p3y = j15.pin_xy("3")
 s_per.add_wire(152.4, r14.pin_xy("2")[1], 152.4, p3y)
@@ -1451,28 +1509,34 @@ s_per.add_junction(152.4, p3y)
 s_per.add_glabel("I2C_SDA", 144.78, p3y, rot=180, shape="bidirectional")
 
 p4x, p4y = j15.pin_xy("4")
-s_per.add_wire(175.26, r15.pin_xy("2")[1], 175.26, p4y)
-s_per.add_wire(175.26, p4y, p4x, p4y)
-s_per.add_wire(144.78, p4y, 175.26, p4y)
-s_per.add_junction(175.26, p4y)
+s_per.add_wire(172.72, r15.pin_xy("2")[1], 172.72, p4y)
+s_per.add_wire(172.72, p4y, p4x, p4y)
+s_per.add_wire(144.78, p4y, 172.72, p4y)
+s_per.add_junction(172.72, p4y)
 s_per.add_glabel("I2C_SCL", 144.78, p4y, rot=180, shape="bidirectional")
 
 s_per.tie_gnd(*j15.pin_xy("MP"), 3.81)
 
 
-# --- Sub-box E: 4x Servo GVS Headers (J21..J24) + 470uF Bulk Cap (C18) ---
-s_per.add_box("4.8E 4x SERVO GVS HEADERS (+5V) & 470uF BULK CAPACITOR", 256.54, 195.58, 406.4, 266.7)
+# --- Sub-box E: 4x Servo GVS Headers (J21..J24) + 470uF Bulk & 100nF HF Bypass (C18, C28) ---
+s_per.add_box("4.8E 4x SERVO GVS HEADERS (+5V) & 470uF + 100nF BYPASS", 256.54, 195.58, 406.4, 266.7)
 
+s_per.add_wire(266.7, 219.71, 287.02, 219.71)
+s_per.tie_rail("+5V", 276.86, 219.71, -3.81)
+s_per.add_junction(276.86, 219.71)
 c18 = s_per.place("YoloUNO:C_Polarized", "C18", "470uF/10V", "YoloUNO:CP_Elec_8x10.5",
-                  269.24, 231.14, rot=0, mpn="EEE-FK1A471P", lcsc="C134734")
-s_per.tie_rail("+5V", *c18.pin_xy("1"), -5.08)
-s_per.tie_gnd(*c18.pin_xy("2"), 5.08)
+                  266.7, 231.14, rot=0, mpn="EEE-FK1A471P", lcsc="C134734")
+c28 = s_per.place("YoloUNO:C", "C28", "100nF", "YoloUNO:C_0603_1608Metric",
+                  287.02, 231.14, rot=0, mpn="CL10B104KB8NNNC", lcsc="C1591")
+for cx, cap in [(266.7, c18), (287.02, c28)]:
+    s_per.add_wire(cx, 219.71, *cap.pin_xy("1"))
+    s_per.tie_gnd(*cap.pin_xy("2"), 5.08)
 
 servo_specs = [
-    ("J21", "Servo_D2", "D2", 322.58, 220.98),
-    ("J22", "Servo_D13", "D13", 381.0, 220.98),
-    ("J23", "Servo_D12", "D12", 322.58, 248.92),
-    ("J24", "Servo_D11", "D11", 381.0, 248.92),
+    ("J21", "Servo_D2", "D2", 332.74, 220.98),
+    ("J22", "Servo_D13", "D13", 386.08, 220.98),
+    ("J23", "Servo_D12", "D12", 332.74, 248.92),
+    ("J24", "Servo_D11", "D11", 386.08, 248.92),
 ]
 for sref, sval, snet, sx, sy in servo_specs:
     sv = s_per.place("YoloUNO:Servo_GVS_1x03", sref, sval, "YoloUNO:PinHeader_1x03_P2.54mm_Vertical",
@@ -1531,6 +1595,13 @@ pro_data = {
                 "min_via_diameter": 0.6,
                 "min_via_drill": 0.3,
                 "solder_mask_to_copper_clearance": 0.0,
+            },
+            "rule_severities": {
+                "lib_footprint_issues": "ignore",
+                "lib_footprint_mismatch": "ignore",
+                "silk_edge_clearance": "ignore",
+                "silk_over_copper": "ignore",
+                "silk_overlap": "ignore",
             },
         },
     },

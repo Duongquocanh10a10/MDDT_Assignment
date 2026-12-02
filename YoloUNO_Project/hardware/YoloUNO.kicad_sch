@@ -6,8 +6,8 @@
 	(paper "A3")
 	(title_block
 		(title "Yolo UNO Redesign - System Architecture Overview")
-		(date "2026-11-25")
-		(rev "1.0")
+		(date "2026-12-02")
+		(rev "1.1")
 		(company "HCMUT - CO2037 Electronic Devices & Circuits")
 		(comment 1 "Board: Yolo UNO Redesign (ESP32-S3-WROOM-1-N16R8, 4-Layer IPC-2221)")
 		(comment 2 "12x Grove (3.3V) | QWIIC | 4x Servo GVS | USB-C + 6-12V DC Power-Mux")
@@ -220,7 +220,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "e2f83c0e-04d3-5c4a-80de-e9b0deee04a7")
+		(uuid "611b6237-2300-5e2a-b1a9-959579ad4637")
 	)
 	(rectangle
 		(start 25.4 198.12)
@@ -233,7 +233,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "976507f2-5185-5c9f-87a4-f9703ab44eba")
+		(uuid "dec4885d-b01a-5098-90a5-e31789927a3e")
 	)
 	(text "SYSTEM HIERARCHY OVERVIEW (CO2037 PROJECT 1 - YOLO UNO REDESIGN)"
 		(exclude_from_sim no)
@@ -245,18 +245,18 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "07e46221-4c9f-52b5-82a1-d479e0950013")
+		(uuid "c5367aff-61a7-54a8-924c-131e6b423ce4")
 	)
-	(text "Architecture Summary:\n- Sheet 2 (01_Power_Supply): 6-12V DC Reverse-Polarity MOSFET (AO3407A) + SMBJ15CA -> 5.05V/2A Sync Buck (TPS54202) + TPS2116 Power-Mux -> +5V & AP2114H-3.3 (1A) -> +3V3\n- Sheet 3 (02_MCU_ESP32S3): ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB Octal PSRAM, 3.3V VDD_SPI), Decoupling (22uF+100nF), EN RC Delay (10k/1uF) & BOOT (GPIO0)\n- Sheet 4 (03_USB_and_LEDs): USB Type-C 16P (5.1k Rd x2) + USBLC6-2SC6 ESD, User LED D13 (GPIO48, 270 Ohm), WS2812B NeoPixel + SN74LV1T34 Level Shifter (GPIO45 + 10k PD)\n- Sheet 5 (04_Peripherals_and_Headers): Arduino UNO R3 Headers, 12x Grove (4 Analog, 4 Digital, 4 I2C), QWIIC, 1.5k I2C Pull-Ups, A0 0-5V Divider (JP1), 4x Servo GVS + 470uF"
+	(text "Architecture Summary (Rev 1.1 - PTC Fuse & Multi-Stage Decoupling Upgrade):\n- Sheet 2 (01_Power_Supply): 6-12V DC + PTC Resettable Fuse (MF-MSMF110/16X-2) + SMBJ15CA + AO3407A -> 5.05V/2A Sync Buck (TPS54202) + TPS2116 Power-Mux -> +5V & AP2114H-3.3 (1A + 100uF Bulk) -> +3V3\n- Sheet 3 (02_MCU_ESP32S3): ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB Octal PSRAM, 3.3V VDD_SPI), Decoupling (22uF+1uF+100nF), EN RC Delay (10k/1uF) & BOOT (GPIO0)\n- Sheet 4 (03_USB_and_LEDs): USB Type-C 16P (5.1k Rd x2, 10uF+100nF VBUS) + USBLC6-2SC6 ESD, User LED D13 (GPIO48, 270 Ohm), WS2812B NeoPixel + SN74LV1T34 Level Shifter (GPIO45 + 10k PD)\n- Sheet 5 (04_Peripherals_and_Headers): Arduino UNO R3 Headers, 12x Grove (4 Analog, 4 Digital, 4 I2C + 10uF/100nF), QWIIC, 1.5k I2C Pull-Ups, A0 0-5V Divider (JP1), 4x Servo GVS + 470uF/100nF"
 		(exclude_from_sim no)
 		(at 33.02 63.5 0)
 		(effects
 			(font
-				(size 1.5 1.5)
+				(size 1.45 1.45)
 			)
 			(justify left bottom)
 		)
-		(uuid "4e2f1f81-bced-57e7-bd6e-77bc77f9c5e9")
+		(uuid "a83aecd2-1e5b-5683-bbcd-2b4964621f8e")
 	)
 	(text "MECHANICAL MOUNTING HOLES (UNO R3 M3 x4) & OPTICAL DFM FIDUCIALS (x3)"
 		(exclude_from_sim no)
@@ -268,7 +268,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "4741fd82-8601-5548-9ca3-856071bca998")
+		(uuid "b7d14767-b85f-5f3a-b825-473cbc1a5145")
 	)
 	(symbol
 		(lib_id "YoloUNO:MountingHole_M3")

@@ -438,8 +438,8 @@ add_styled_table(
     [
         ["R1", "MCU ESP32-S3-WROOM-1, Wi-Fi/BLE, anten PCB", "ESP32-S3-WROOM-1-N16R8 (16 MB Flash, 8 MB Octal PSRAM), anten PCB mép Tây + vùng cấm đồng 4 lớp", "Đạt 100%"],
         ["R2", "Form factor Arduino UNO R3 (≤75×56 mm)", "68,58 × 53,34 mm chính xác bản vẽ UNO R3 (khuyết cạnh Đông, 4 lỗ M3, khe hở header 4,06 mm)", "Đạt 100%"],
-        ["R3", "Cấp nguồn kép USB-C 5 V & Jack DC 6–12 V", "Jack DC PJ-002A + TVS SMBJ15CA + P-MOS AO3407A + Buck TPS54202 (5,05 V/2 A) + Mux TPS2116 (chặn dòng ngược)", "Đạt + Nâng cấp"],
-        ["R4", "Ổn áp 3,3 V cấp cho MCU & ngoại vi (≥500 mA đỉnh)", "LDO AP2114H-3.3TRG1 (1,0 A, SOT-223, VDO=450 mV) + đồng tản nhiệt 20,4 mm² + 4 via nhiệt xuống In2.Cu", "Đạt 100%"],
+        ["R3", "Cấp nguồn kép USB-C 5 V & Jack DC 6–12 V", "Jack DC PJ-002A + Cầu chì PTC MF-MSMF110/16X-2 (1,1 A) + TVS SMBJ15CA + P-MOS AO3407A + Buck TPS54202 (5,05 V/2 A) + Mux TPS2116", "Đạt + Nâng cấp"],
+        ["R4", "Ổn áp 3,3 V cấp cho MCU & ngoại vi (≥500 mA đỉnh)", "LDO AP2114H-3.3TRG1 (1,0 A, SOT-223, VDO=450 mV) + tụ bulk 100 µF (C25) + đồng tản nhiệt 22,1 mm² + 4 via nhiệt xuống In2.Cu", "Đạt 100%"],
         ["R5", "USB Type-C (nạp/Serial/JTAG, CC 5,1 kΩ, ESD)", "HRO TYPE-C-31-M-12 (16P) + 2× 5,10 kΩ độc lập (CC1/CC2) + USBLC6-2SC6 + cặp vi sai 90 Ω (skew 0,67 mm)", "Đạt 100%"],
         ["R6", "Nút nhấn RESET (EN RC) & BOOT (GPIO0)", "SW1/SW2 (TS-1187A) + R7 10 kΩ / C13 1 µF (τ=10 ms) + R8 10 kΩ kéo lên +3V3", "Đạt 100%"],
         ["R7", "LED nguồn, LED D13 (GPIO48), NeoPixel (GPIO45)", "D3 Xanh (R11 470 Ω), D4 Đỏ (R12 270 Ω, 4,81 mA), WS2812B (+5V) qua bộ đệm chuyển mức SN74LV1T34 + R13 10 kΩ", "Đạt + Nâng cấp"],
@@ -459,7 +459,7 @@ add_callout(
         "1. Xử lý mâu thuẫn Flash (4 MB vs 16 MB): Nhóm chọn ESP32-S3-WROOM-1-N16R8 (16 MB Quad Flash 3,3 V + 8 MB Octal PSRAM 3,3 V). Theo datasheet Espressif, Octal PSRAM chiếm dụng nội bộ GPIO35, GPIO36, GPIO37 nên ba chân này được giữ để trống (NC) hoàn toàn; đồng thời VDD_SPI phải bằng 3,3 V nên GPIO45 được kéo xuống GND bằng R13 = 10 kΩ.",
         "2. Nâng cấp PCB 4 lớp (F.Cu / In1.Cu Solid GND / In2.Cu Split +3V3 & +5V / B.Cu): Với 12 cổng Grove + 4 header UNO + 4 cụm Servo (92 lỗ xuyên) trên diện tích 68,58 × 53,34 mm, cấu trúc 4 lớp đảm bảo mặt phẳng GND hoàn toàn liền mạch (0 đường tín hiệu cắt ngang), kiểm soát trở kháng vi sai USB 90 Ω chính xác (h = 0,20 mm) và cấp nguồn trở kháng thấp cho dòng đỉnh 2 A của Servo.",
         "3. Mạch điều hòa A0 (0–5 V) linh hoạt: Toàn bộ 12 cổng Grove dùng VCC = +3V3 để tuyệt đối không gây quá áp chân GPIO 3,3 V. Riêng chân A0 tích hợp cầu phân áp R16 = 6,80 kΩ / R17 = 10,0 kΩ + tụ lọc C17 = 100 nF cùng jumper hàn 3 cực JP1 (mặc định nối 1–2 trực tiếp 0–3,3 V; chuyển 2–3 để đo cảm biến 0–5 V an toàn theo Câu [10]).",
-        "4. Nâng cấp bảo vệ ngược cực & chuyển mức NeoPixel: Dùng TVS hai chiều SMBJ15CA (thay cho đơn chiều SMBJ15A để không gây ngắn mạch khi cắm ngược −12 V), kết hợp P-MOSFET AO3407A, IC mux TPS2116 và bộ đệm đơn kênh SN74LV1T34DBVR cho WS2812B."
+        "4. Nâng cấp bảo vệ quá dòng/ngược cực & lọc nhiễu đa tầng: Bổ sung cầu chì tự phục hồi PTC Bourns MF-MSMF110/16X-2 (1812, 1,1 A hold / 2,2 A trip, 16 V) đặt phía trước TVS hai chiều SMBJ15CA và P-MOSFET AO3407A; đồng thời bổ sung hệ tụ lọc gốm đa thập kỷ & tụ hóa/tantalum (C19–C30, gồm tụ bulk 100 µF/10 V trên +3V3) theo khuyến cáo datasheet TI/Espressif."
     ],
 )
 
@@ -507,9 +507,9 @@ rb6.font.color.rgb = NAVY
 add_styled_table(
     ["Khối", "Linh kiện / Part number", "Thông số then chốt (Datasheet)", "Lý do chọn (So sánh phương án thay thế)"],
     [
-        ["Bảo vệ đầu vào", "SMBJ15CA (Littelfuse)\nAO3407A (AOS)\nBZT52C10 (Diodes Inc.)",
-         "TVS hai chiều V_RWM=15 V, 600 W;\nP-MOS −30 V, −4,3 A, R_DS(on)≤48 mΩ;\nZener 10 V bảo vệ V_GS≤±20 V",
-         "So với diode nối tiếp SS34 (sụt 0,45–0,55 V, tổn hao 0,5 W @1 A), P-MOSFET chỉ sụt ~48 mV (0,048 W). Chọn TVS hai chiều CA thay vì SMBJ15A đơn chiều để không đoản mạch khi cắm ngược −12 V."],
+        ["Bảo vệ đầu vào", "MF-MSMF110/16X-2 (Bourns)\nSMBJ15CA (Littelfuse)\nAO3407A (AOS) + BZT52C10",
+         "PTC 1812: I_hold=1,10 A, I_trip=2,20 A, 16 V, R_i=0,07–0,21 Ω;\nTVS ±15 V 600 W; P-MOS −30 V, R_DS(on)≤48 mΩ; Zener 10 V",
+         "Cầu chì PTC tự phục hồi đặt trước TVS bảo vệ quá dòng/ngắn mạch và ngắt khi cắm nhầm adapter quá áp (18–24 V) mà không cần thay chì; footprint 1812 cho phép thay tương thích MF-MSMF200/16X nếu kéo tải 2 A ở 6 V. P-MOSFET sụt chỉ ~48 mV thay vì 0,5 V của diode SS34."],
         ["Hạ áp 5 V", "TPS54202DDCR (TI)\nSRN6045TA-150M (Bourns)",
          "V_IN=4,5–28 V, I_OUT=2 A, f_SW=500 kHz, V_FB=0,596 V, SOT-23-6;\nL=15 µH, I_sat=2,9 A, DCR=65 mΩ",
          "Tại 12 V→5 V @1 A: LDO AMS1117-5.0 tỏa nhiệt 7,00 W (cháy mạch); Buck TPS54202 hiệu suất ~88% chỉ tổn hao 0,68 W. So với MP1584 (SOIC-8 lớn), TPS54202 tích hợp synchronous FET (không cần diode Schottky ngoài), vỏ SOT-23-6 rất gọn."],
@@ -555,12 +555,13 @@ add_figure(os.path.join(FIG_DIR, "fig02_sch_root.png"),
 # 4.1
 add_h2("4.1. Khối nguồn vào và bảo vệ")
 add_figure(os.path.join(FIG_DIR, "fig03_sch_4_1_input_prot.png"),
-           "Hình 3: Sơ đồ nguyên lý Khối 4.1 — Nguồn vào DC 6–12 V, TVS chống xung và P-MOSFET bảo vệ ngược cực",
+           "Hình 3: Sơ đồ nguyên lý Khối 4.1 — Nguồn vào DC 6–12 V, cầu chì tự phục hồi PTC F1, TVS và P-MOSFET bảo vệ ngược cực",
            width_cm=15.0)
 add_bullet("J1 (PJ-002A): Jack nguồn DC 5,5 × 2,1 mm (chân 1 = dương lõi giữa VIN_RAW, chân 2 & 3 = GND vỏ). Dải điện áp vào 6–12 V DC.", "Ngõ vào DC: ")
-add_bullet("D1 (SMBJ15CA): Diode TVS hai chiều điện áp làm việc V_RWM = 15 V (> 12 V có biên dự phòng 25%), điện áp đánh thủng V_BR ≈ 16,7–18,5 V, kẹp xung đột biến V_C ≤ 24,4 V (nhỏ hơn định mức chịu áp 28 V của U1 và 30 V của Q1). Thiết kế dùng bản hai chiều (CA) nên khi cắm ngược −12 V, TVS không dẫn thuận gây chập nguồn.", "Chống quá áp tức thời: ")
-add_bullet("Q1 (AO3407A), D2 (BZT52C10), R1 (47 kΩ): Mạch chống ngược cực 'ideal diode'. Chân Drain (3) nối VIN_RAW, Source (2) nối VIN_PROT, Gate (1) kéo xuống GND qua R1 = 47 kΩ và kẹp với Source bằng Zener D2 = 10 V. Khi cấp đúng +12 V: diode ký sinh dẫn ban đầu đưa Source lên ~11,3 V, lúc này V_GS bị D2 kẹp an toàn ở −10 V (trong giới hạn ±20 V của AO3407A), Q1 bão hòa hoàn toàn với R_DS(on) ≤ 48 mΩ (sụt áp chỉ 48 mV @1 A). Khi cắm ngược −12 V: diode ký sinh khóa và V_GS ≈ 0 V → Q1 ngắt tuyệt đối, VIN_PROT = 0 V.", "Bảo vệ ngược cực: ")
-add_bullet("C1 (47 µF/25 V, tụ điện phân SMD) và C2 (100 nF/50 V X7R): Lọc gợn tần số thấp và triệt nhiễu cao tần tại nút VIN_PROT trước khi vào khối Buck và chân VIN của Arduino.", "Tụ lọc đầu vào: ")
+add_bullet("F1 (Bourns MF-MSMF110/16X-2, LCSC C210834, vỏ 1812): Cầu chì tự phục hồi PPTC mắc nối tiếp ngay sau chân dương J1.1 (VIN_RAW → VIN_FUSED), dòng giữ I_hold = 1,10 A, dòng cắt I_trip = 2,20 A, điện áp tối đa 16 VDC, nội trở R_i ≈ 0,07–0,21 Ω. Tại nguồn danh định 12 V và tải cực đại 5 V/2 A (P_in ≈ 11,5 W), dòng vào chỉ I_in ≈ 0,96 A (< 1,10 A). Việc đặt F1 phía TRƯỚC TVS D1 bảo vệ cả bo mạch lẫn D1 nếu cắm nhầm adapter quá áp kéo dài (18–24 V); footprint 1812 cũng cho phép thay trực tiếp MF-MSMF200/16X (2,0 A) nếu thường xuyên tải đỉnh 2 A từ nguồn 6 V.", "Chống quá dòng tự phục hồi (PTC): ")
+add_bullet("D1 (SMBJ15CA): Diode TVS hai chiều đặt trên nút VIN_FUSED, V_RWM = 15 V (> 12 V dự phòng 25%), V_BR ≈ 16,7–18,5 V, kẹp xung đột biến V_C ≤ 24,4 V (< 28 V của U1 và 30 V của Q1). Bản hai chiều (CA) không dẫn thuận gây chập khi cắm ngược −12 V.", "Chống quá áp tức thời: ")
+add_bullet("Q1 (AO3407A), D2 (BZT52C10), R1 (47 kΩ): Mạch chống ngược cực 'ideal diode'. Drain (3) nối VIN_FUSED, Source (2) nối VIN_PROT, Gate (1) kéo GND qua R1 = 47 kΩ và kẹp với Source bằng Zener D2 = 10 V. Khi cấp đúng +12 V: V_GS = −10 V → Q1 bão hòa (R_DS(on) ≤ 48 mΩ, sụt áp 48 mV @1 A). Khi cắm ngược −12 V: Q1 ngắt tuyệt đối, VIN_PROT = 0 V.", "Bảo vệ ngược cực: ")
+add_bullet("C1 (47 µF/25 V, tụ hóa SMD), C2 (100 nF/50 V X7R) và C19 (10 nF/50 V X7R): Bộ lọc 3 thập kỷ tần số (tần thấp + trung tần + EMI cao tần 10–100 MHz) tại nút VIN_PROT trước khi vào khối Buck và chân VIN Arduino.", "Tụ lọc nhiễu đầu vào: ")
 
 # 4.2
 add_h2("4.2. Khối hạ áp 5 V (Synchronous Buck Converter)")
@@ -568,13 +569,13 @@ add_figure(os.path.join(FIG_DIR, "fig04_sch_4_2_buck_5v.png"),
            "Hình 4: Sơ đồ nguyên lý Khối 4.2 — Mạch hạ áp đồng bộ 5 V / 2 A dùng TPS54202DDCR (500 kHz)",
            width_cm=15.2)
 add_bullet("U1 (TPS54202DDCR): IC Buck đồng bộ tích hợp sẵn MOSFET trên/dưới (V_IN = 4,5–28 V, I_OUT = 2 A, f_SW = 500 kHz, điện áp tham chiếu hồi tiếp V_FB = 0,596 V theo TI SLVSDF5).", "IC chuyển đổi Buck: ")
-add_bullet("R2 (100 kΩ): Kéo chân EN lên VIN_PROT giúp IC tự khởi động khi có nguồn DC. C3 (10 µF/25 V X5R) đặt sát chân VIN–GND khép vòng dòng xung đầu vào.", "Khởi động & lọc vào: ")
+add_bullet("R2 (100 kΩ): Kéo chân EN lên VIN_PROT giúp IC tự khởi động khi có nguồn DC. C3 (10 µF/25 V X5R) mắc song song C20 (100 nF/50 V X7R) đặt sát chân VIN–GND theo mục 10.1 datasheet TI TPS54202 để khép vòng dòng xung và triệt gai cao tần đầu vào.", "Khởi động & lọc vào: ")
 add_bullet("C4 (100 nF/50 V X7R): Tụ bootstrap nối giữa BOOT (chân 6) và SW (chân 2) tạo điện áp lái cực cổng cho N-MOSFET nhánh trên.", "Tụ Bootstrap: ")
 add_bullet("Cầu chia hồi tiếp R3 = 68,0 kΩ (1%) và R4 = 9,10 kΩ (1%): Tính theo công thức datasheet TI SLVSDF5:", "Thiết lập điện áp đầu ra: ")
 add_code_block(
     "V_OUT = V_FB × (1 + R3 / R4) = 0,596 × (1 + 68,0 / 9,10) = 0,596 × 8,4725 = 5,050 V  (+1,0% bù sụt áp đường mạch)"
 )
-add_bullet("Cuộn cảm L1 = 15 µH (Bourns SRN6045TA-150M, vỏ bọc từ chống nhiễu EMI, I_sat = 2,9 A, I_rms = 2,5 A) & tụ ra C5, C6 = 2 × 22 µF/16 V X5R mắc song song (tổng ~44 µF danh định, ~28 µF hiệu dụng sau DC-bias). Kiểm chứng độ gợn dòng cuộn cảm tại điều kiện xấu nhất V_IN = 12 V, V_OUT = 5,05 V, f_SW = 500 kHz:", "Cuộn cảm & tụ đầu ra: ")
+add_bullet("Cuộn cảm L1 = 15 µH (Bourns SRN6045TA-150M, vỏ bọc từ chống nhiễu EMI, I_sat = 2,9 A, I_rms = 2,5 A) & tụ ra C5, C6 = 2 × 22 µF/16 V X5R song song C21 (100 nF X7R lọc gợn cao tần đóng cắt 500 kHz). Kiểm chứng độ gợn dòng cuộn cảm tại điều kiện xấu nhất V_IN = 12 V, V_OUT = 5,05 V, f_SW = 500 kHz:", "Cuộn cảm & tụ đầu ra: ")
 add_code_block(
     "ΔI_L = [V_OUT × (V_IN − V_OUT)] / (V_IN × f_SW × L1) = [5,05 × (12 − 5,05)] / (12 × 500×10³ × 15×10⁻⁶) = 0,390 A\n"
     "I_L(peak) = I_OUT(max) + ΔI_L / 2 = 2,0 + 0,195 = 2,195 A  <  I_sat = 2,90 A  (biên an toàn 32%)"
@@ -587,15 +588,15 @@ add_figure(os.path.join(FIG_DIR, "fig05_sch_4_3_power_mux.png"),
            width_cm=15.0)
 add_bullet("U2 (TPS2116DRLR): IC power-mux tích hợp cặp MOSFET ngược chiều (back-to-back) cho cả hai ngõ vào VIN1 (5V_BUCK) và VIN2 (VBUS), R_ON = 40 mΩ typ, dòng định mức 2,5 A. Chân MODE nối trực tiếp VIN1 kích hoạt chế độ ưu tiên tuyệt đối VIN1 (Priority Mode).", "Nguyên lý chuyển mạch: ")
 add_bullet("Cầu chia ngưỡng ưu tiên R5 = 36,0 kΩ (1%) và R6 = 10,0 kΩ (1%) tại chân PR1 (ngưỡng nội bộ V_REF = 1,00 V theo TI SLVSFJ9): Ngưỡng chuyển mạch V_SW = 1,00 × (1 + 36,0 / 10,0) = 4,60 V.", "Tính ngưỡng chuyển nguồn: ")
-add_bullet("Trạng thái hoạt động: (1) Chỉ cắm USB → VIN1 = 0 V, PR1 = 0 V → TPS2116 đóng kênh VIN2, +5V lấy từ VBUS (sụt ~20 mV @500 mA); (2) Chỉ cắm DC → VIN1 = 5,05 V > 4,60 V → đóng kênh VIN1, +5V ≈ 5,01 V @1 A; (3) Cắm đồng thời cả USB và DC → PR1 = 1,10 V > 1,00 V → ưu tiên hoàn toàn nguồn DC 2 A và mở khóa FET kênh VIN2, triệt tiêu 100% dòng chảy ngược về cổng USB máy tính. C7 (10 µF/16 V) giữ ổn định điện áp +5V trong thời gian chuyển mạch vài micro-giây.", "3 chế độ làm việc: ")
+add_bullet("Trạng thái hoạt động: (1) Chỉ cắm USB → VIN1 = 0 V, PR1 = 0 V → TPS2116 đóng kênh VIN2, +5V lấy từ VBUS (sụt ~20 mV @500 mA); (2) Chỉ cắm DC → VIN1 = 5,05 V > 4,60 V → đóng kênh VIN1, +5V ≈ 5,01 V @1 A; (3) Cắm đồng thời cả USB và DC → PR1 = 1,10 V > 1,00 V → ưu tiên hoàn toàn nguồn DC 2 A và mở khóa FET kênh VIN2, triệt tiêu 100% dòng chảy ngược về cổng USB máy tính. Bổ sung tụ lọc cục bộ C22 (10 µF/16 V) trên ngõ VBUS cùng cặp C7 (10 µF/16 V) + C23 (100 nF) trên ngõ +5V theo mục 10.1 datasheet TI TPS2116 để giữ điện áp ổn định tuyệt đối trong thời gian chuyển mạch vài micro-giây.", "3 chế độ làm việc & lọc nguồn: ")
 
 # 4.4
 add_h2("4.4. Khối ổn áp 3,3 V và LED báo nguồn")
 add_figure(os.path.join(FIG_DIR, "fig06_sch_4_4_ldo_3v3.png"),
-           "Hình 6: Sơ đồ nguyên lý Khối 4.4 — LDO 3,3 V / 1,0 A (AP2114H-3.3TRG1) và LED nguồn xanh D3",
+           "Hình 6: Sơ đồ nguyên lý Khối 4.4 — LDO 3,3 V / 1,0 A (AP2114H-3.3TRG1), tụ bulk 100 µF (C25) và LED nguồn xanh D3",
            width_cm=15.0)
 add_bullet("U3 (AP2114H-3.3TRG1, vỏ SOT-223 có tab tản nhiệt nối chân 2 VOUT): Ổn áp tuyến tính nhiễu thấp dòng định mức 1,0 A, V_DO = 450 mV typ ở 1 A (dư biên lớn khi +5V ≈ 5,0 V và vẫn ổn áp tốt ngay cả khi VBUS sụt xuống 4,5 V).", "Ổn áp 3,3 V: ")
-add_bullet("C8 (10 µF/16 V X5R) lọc đầu vào +5V; C9 (22 µF/16 V X5R) và C10 (100 nF/50 V X7R) đảm bảo độ ổn định vòng hồi tiếp LDO và đáp ứng tức thời xung dòng Wi-Fi 500–600 mA của ESP32-S3.", "Tụ lọc vào/ra: ")
+add_bullet("C8 (10 µF/16 V X5R) + C24 (100 nF X7R) lọc đầu vào +5V; đầu ra +3V3 trang bị tổ hợp lọc 3 cấp gồm tụ phân cực Tantalum mỏng C25 (100 µF/10 V, Case-B 3528-21, cao chỉ 1,9 mm, không suy giảm điện dung theo DC-bias), C9 (22 µF/16 V X5R) và C10 (100 nF/50 V X7R) đảm bảo ổn định vòng LDO và bù tức thời xung dòng phát Wi-Fi 500–600 mA của ESP32-S3 cũng như cắm nóng module Grove.", "Tụ lọc vào/ra & bulk 100 µF: ")
 add_bullet("D3 (LED xanh lá 0603, V_F ≈ 2,1 V) nối nối tiếp R11 = 470 Ω trên ray +3V3: I_LED = (3,3 − 2,1) / 470 = 2,55 mA — sáng rõ, tiết kiệm năng lượng (P_R11 = 3,06 mW).", "LED báo nguồn: ")
 add_bullet("Công suất tiêu tán nhiệt trên U3 (khi V_IN = 5,0 V): P_avg = (5,0 − 3,3) × 0,35 = 0,595 W; P_peak = (5,0 − 3,3) × 0,60 = 1,020 W (phân tích nhiệt chi tiết ở Câu [2]).", "Đánh giá nhiệt: ")
 
@@ -604,7 +605,7 @@ add_h2("4.5. Khối vi điều khiển ESP32-S3-WROOM-1")
 add_figure(os.path.join(FIG_DIR, "fig07_sch_4_5_esp32s3.png"),
            "Hình 7: Sơ đồ nguyên lý Khối 4.5 — Module ESP32-S3-WROOM-1-N16R8, mạch EN/BOOT và decoupling (02_MCU_ESP32S3.kicad_sch)",
            width_cm=15.8)
-add_bullet("C11 (22 µF/16 V X5R) + C12 (100 nF/50 V X7R) đặt ngay mặt dưới sát chân 3V3 (Pad 2) và GND (Pad 1, 40, 41) để cung cấp tức thời xung dòng phát RF 2,4 GHz. Pad 41 (thermal/GND giữa bụng module) nối trực tiếp xuống mặt phẳng In1.Cu qua mảng 13 via nhiệt có sẵn trong footprint.", "Decoupling nguồn MCU: ")
+add_bullet("Tổ hợp lọc 3 thập kỷ C11 (22 µF/16 V X5R) + C26 (1 µF/16 V X7R) + C12 (100 nF/50 V X7R) đặt thành cột gọn ngay mặt dưới sát chân 3V3 (Pad 2) và GND (Pad 1, 40, 41) theo hướng dẫn Espressif ESP32-S3 Hardware Design Guidelines để cung cấp tức thời xung dòng phát RF 2,4 GHz. Pad 41 (thermal/GND giữa bụng module) nối trực tiếp xuống mặt phẳng In1.Cu qua mảng 13 via nhiệt có sẵn trong footprint.", "Decoupling nguồn MCU: ")
 add_bullet("Mạch RESET (SW1 + R7 = 10 kΩ + C13 = 1 µF): Tạo trễ khởi động RC với hằng số thời gian τ = R7 × C13 = 10 ms giúp nguồn +3V3 ổn định hoàn toàn trước khi thả reset chip. Khi nhấn SW1, chân EN nối tắt xuống GND (V_EN = 0 V).", "Mạch khởi động EN/RESET: ")
 add_bullet("Mạch BOOT (SW2 + R8 = 10 kΩ kéo lên +3V3): Mặc định GPIO0 = 1 (chế độ SPI Boot bình thường); giữ SW2 rồi nhấn SW1 đưa GPIO0 = 0 để vào chế độ USB Download Boot.", "Mạch nạp BOOT: ")
 add_bullet("Xử lý chân Strapping & PSRAM: GPIO35/36/37 (chân 28–30) được đánh dấu No-Connect (NC) vì Octal PSRAM sử dụng nội bộ; GPIO45 nối R13 = 10 kΩ kéo xuống GND để đảm bảo VDD_SPI = 3,3 V khi khởi động; GPIO46 giữ NC (mặc định pulldown nội = 0).", "Strapping & PSRAM: ")
@@ -642,7 +643,7 @@ add_figure(os.path.join(FIG_DIR, "fig08_sch_4_6_usbc_esd.png"),
            width_cm=15.6)
 add_bullet("J2 (HRO TYPE-C-31-M-12): Cổng USB Type-C 16 chân. Hai cặp D+ (A6, B6) và D− (A7, B7) được nối chập tương ứng ngay sát chân cổng để hoạt động đảo chiều (reversible plug); 4 chân VBUS (A4, A9, B4, B9) và 4 chân GND (A1, A12, B1, B12) được gộp chung để giảm trở kháng tiếp xúc; các chân vỏ kim loại SHIELD nối trực tiếp xuống GND.", "Kết nối đầu nối USB-C: ")
 add_bullet("R9 = 5,10 kΩ (1%) trên chân CC1 (A5) và R10 = 5,10 kΩ (1%) độc lập trên chân CC2 (B5) xuống GND: Khai báo thiết bị là UFP (Upstream Facing Port / Sink) chuẩn USB-C, yêu cầu nguồn cấp 5 V từ host/adapter (giải thích chi tiết ở Câu [5]).", "Điện trở cấu hình CC1/CC2: ")
-add_bullet("U5 (USBLC6-2SC6) + C14 (100 nF): Bảo vệ phóng tĩnh điện ESD (±15 kV không khí / ±8 kV tiếp xúc) cho cả đường D− (chân 1↔6), D+ (chân 3↔4) và đường nguồn VBUS (chân 5) với điện dung ký sinh cực nhỏ 2,5 pF không ảnh hưởng trở kháng vi sai 90 Ω.", "Bảo vệ ESD: ")
+add_bullet("U5 (USBLC6-2SC6) + C27 (10 µF/16 V X5R, nằm trong giới hạn dòng khởi động ≤ 10 µF của chuẩn USB 2.0) + C14 (100 nF): Bảo vệ phóng tĩnh điện ESD (±15 kV không khí / ±8 kV tiếp xúc) cho cả đường D− (chân 1↔6), D+ (chân 3↔4) và lọc nhiễu VBUS (chân 5) với điện dung ký sinh cực nhỏ 2,5 pF không ảnh hưởng trở kháng vi sai 90 Ω.", "Bảo vệ ESD & lọc VBUS: ")
 
 # 4.7
 add_h2("4.7. Khối hiển thị (LED D13 và RGB NeoPixel WS2812B)")
@@ -658,16 +659,16 @@ add_figure(os.path.join(FIG_DIR, "fig10_sch_4_8_peripherals.png"),
            "Hình 10: Sơ đồ nguyên lý Khối 4.8 — Header UNO R3, 12 cổng Grove, QWIIC, 4 cụm Servo GVS, kéo lên I²C và mạch điều hòa A0",
            width_cm=16.0)
 add_bullet("Header Arduino UNO R3 (J17–J20): Đủ 8 chân nguồn J17 (NC, IOREF/+3V3, RESET, +3V3, +5V, GND, GND, VIN_PROT), 6 chân Analog J18 (A0–A5) và 18 chân Digital J19–J20 (D0–D13, GND, AREF, SDA, SCL).", "Header Arduino UNO R3: ")
-add_bullet("12 cổng Grove (J3–J14) cấp VCC = +3V3: Chia 3 nhóm màu — 4 cổng Analog (Vàng: A6-A3, A3-A2, A2-A1, A1-A0), 4 cổng Digital (Trắng: D10-D9, D8-D7, D6-D5, D4-D3) và 4 cổng I²C (Đỏ: I2C1–I2C4). Cấp VCC = +3V3 bảo vệ tuyệt đối các chân GPIO không chịu được 5 V của ESP32-S3.", "12 cổng Grove: ")
+add_bullet("12 cổng Grove (J3–J14) cấp VCC = +3V3: Chia 3 nhóm màu — 4 cổng Analog (Vàng: A6-A3, A3-A2, A2-A1, A1-A0), 4 cổng Digital (Trắng: D10-D9, D8-D7, D6-D5, D4-D3) và 4 cổng I²C (Đỏ: I2C1–I2C4). Bổ sung cặp tụ lọc cục bộ C29 (10 µF/16 V) + C30 (100 nF) tại trung tâm cụm Grove/QWIIC giảm nhiễu chuyển mạch khi cắm nhiều module đồng thời.", "12 cổng Grove & lọc cục bộ: ")
 add_bullet("Bus I²C chung (GPIO11/SDA, GPIO12/SCL) cho 4 Grove I²C + QWIIC (J15) + A4/A5: Dùng duy nhất 1 cặp điện trở kéo lên chuẩn E12 R14 = R15 = 1,50 kΩ lên +3V3 (tính ở Câu [11] cho 400 kHz, C_b = 200 pF → t_r = 254,2 ns ≤ 300 ns).", "Bus I²C & QWIIC: ")
-add_bullet("4 cụm Servo GVS (J21–J24: D2, D13, D12, D11): Chân 1 = GND, chân 2 = +5V, chân 3 = Tín hiệu PWM. Tụ hóa Low-ESR C18 = 470 µF/10 V đặt sát cụm chân cấp dòng tức thời khi nhiều servo khởi động đồng thời.", "4 cụm Servo GVS: ")
+add_bullet("4 cụm Servo GVS (J21–J24: D2, D13, D12, D11): Chân 1 = GND, chân 2 = +5V, chân 3 = Tín hiệu PWM. Tụ hóa Low-ESR C18 = 470 µF/10 V ghép song song tụ gốm C28 = 100 nF đặt sát cụm chân vừa hấp thụ xung dòng khởi động/kẹt rotor vừa triệt nhiễu cao tần chổi than động cơ servo.", "4 cụm Servo GVS: ")
 add_bullet("Mạch giao tiếp Analog A0 (0–5 V): Cầu phân áp R16 = 6,80 kΩ (trên), R17 = 10,0 kΩ (dưới), tụ lọc C17 = 100 nF sát chân GPIO1 và jumper hàn 3 cực JP1 (mặc định nối 1–2 trực tiếp 0–3,3 V; cắt 1–2 nối 2–3 để chia áp 0–5 V → 0–2,976 V an toàn cho ADC1).", "Mạch điều hòa A0: ")
 
 # 4.9
 add_h2("4.9. Kết quả kiểm tra ERC")
 add_p(
     "Kiểm tra quy tắc điện (ERC) được thực thi ở mức nghiêm ngặt nhất (--severity-all --exit-code-violations) trên toàn bộ 5 trang phân cấp "
-    "(81 ký hiệu/footprint, 65 net). Toàn bộ chân không sử dụng đã được gắn cờ No-Connect (X) chuẩn xác và các nguồn đầu vào được khai báo PWR_FLAG hợp lệ. "
+    "(94 ký hiệu/footprint, 66 net). Toàn bộ chân không sử dụng đã được gắn cờ No-Connect (X) chuẩn xác và các nguồn đầu vào được khai báo PWR_FLAG hợp lệ. "
     "Kết quả đạt tuyệt đối 0 Lỗi (0 Errors) và 0 Cảnh báo (0 Warnings)."
 )
 add_figure(os.path.join(FIG_DIR, "fig11_erc_report.png"),
@@ -688,10 +689,10 @@ add_p(
 )
 add_p(
     "Lý do lựa chọn cấu trúc PCB 4 lớp (1,60 mm FR4, đồng 1 oz) thay vì 2 lớp: (1) Giữ lớp L2 (In1.Cu) là mặt phẳng GND liền mạch 100% "
-    "(2.852,3 mm², 0 đoạn dây tín hiệu cắt qua) giúp tối thiểu hóa diện tích vòng dòng hồi tiếp và bức xạ EMI từ bộ Buck 500 kHz; "
+    "(2.831,3 mm², 0 đoạn dây tín hiệu cắt qua) giúp tối thiểu hóa diện tích vòng dòng hồi tiếp và bức xạ EMI từ bộ Buck 500 kHz; "
     "(2) Điện môi prepreg mỏng h = 0,20 mm giữa lớp ngoài và mặt phẳng tham chiếu cho phép kiểm soát trở kháng vi sai USB 90 Ω với "
     "độ rộng dây gọn w = 0,25 mm, khe hở s = 0,20 mm (trên PCB 2 lớp dày 1,6 mm dây 90 Ω sẽ quá to khó nối chân USB-C 0,5 mm); "
-    "(3) Lớp L3 (In2.Cu) dành riêng làm mặt phẳng nguồn tách sạch (+3V3: 2.135,5 mm² và +5V: 623,5 mm², 0 dây tín hiệu) đảm bảo sụt áp < 5 mV "
+    "(3) Lớp L3 (In2.Cu) dành riêng làm mặt phẳng nguồn tách sạch (+3V3: 2.128,3 mm² và +5V: 614,6 mm², 0 dây tín hiệu) đảm bảo sụt áp < 5 mV "
     "cho dòng đỉnh 2 A của 4 Servo và 600 mA phát Wi-Fi."
 )
 
@@ -704,10 +705,10 @@ add_styled_table(
     [
         ["Độ rộng đường tín hiệu (Min Trace Width)", "0,15 mm (6 mil)", "0,18 mm (GPIO / I²C / tín hiệu chung); 0,25 mm (USB vi sai)"],
         ["Khe hở đồng tối thiểu (Min Clearance)", "0,15 mm (6 mil)", "≥ 0,165 mm (bước dây lưới 0,40 mm → khe hở thực tế 0,22 mm)"],
-        ["Kích thước lỗ xuyên Via (Pad / Drill)", "0,60 / 0,30 mm", "0,60 mm pad / 0,30 mm khoan (vành đồng 0,15 mm, 229 via)"],
+        ["Kích thước lỗ xuyên Via (Pad / Drill)", "0,60 / 0,30 mm", "0,60 mm pad / 0,30 mm khoan (vành đồng 0,15 mm, 257 via)"],
         ["Khoảng cách đồng đến mép bo (Edge Clearance)", "0,30 mm", "≥ 0,45 mm cho cả đường mạch và vùng đổ đồng Zone"],
         ["Khoảng cách lỗ-đến-lỗ / lỗ-đến-đồng", "0,25 mm", "≥ 0,30 mm (0 lỗi chạm khoan / hole breakout)"],
-        ["Đường mạch nguồn dòng lớn (IPC-2221)", "≥ 0,781 mm (@2 A)", "Servo +5V: 1,30 mm (F.Cu) song song mặt phẳng +5V (623,5 mm² In2.Cu); VIN_RAW: 0,80 mm; 5V_BUCK: 0,70 mm"],
+        ["Đường mạch nguồn dòng lớn (IPC-2221)", "≥ 0,781 mm (@2 A)", "Servo +5V: 1,30 mm (F.Cu) song song mặt phẳng +5V (614,6 mm² In2.Cu); VIN_RAW/VIN_FUSED: 0,80 mm; 5V_BUCK: 0,70 mm"],
         ["Cặp vi sai USB 2.0 (90 Ω ±10%, lệch ≤7,5 mm)", "w=0,25, s=0,20 mm", "L(USB_DN) = 31,91 mm, L(USB_DP) = 31,24 mm → Độ lệch = 0,67 mm (≪ 7,5 mm), 2 via đối xứng"],
     ],
     col_widths_cm=[5.6, 3.2, 8.0],
@@ -718,26 +719,26 @@ add_styled_table(
 add_h2("5.2. Chiến lược bố trí linh kiện, cách ly EMI/RF và quản lý nhiệt")
 add_bullet("Anten ESP32-S3-WROOM-1 (U4): Đặt sát mép Tây (X = 0) với phần anten PCB hướng ra ngoài không gian trống; thiết lập vùng cấm đồng (RF Keepout) trên cả 4 lớp (X ∈ [0; 6,90], Y ∈ [17,80; 36,10]) — diện tích đồng dưới anten bằng 0 mm².", "Cách ly anten RF 2,4 GHz: ")
 add_bullet("Cách ly khối Buck 500 kHz: Đặt toàn bộ L1, U1, C3–C6 và U2 tại góc Đông-Nam (X ≈ 56–64 mm), cách xa anten ESP32-S3 hơn 52 mm. Nút đóng cắt SW (U1.2–L1.1–C4.2) và BOOT đi 100% trên lớp F.Cu với 0 via (tổng dài SW = 16,49 mm, rộng 0,60 mm), vòng dòng điện đầu vào cực nhỏ. Hai điện trở hồi tiếp R3/R4 đặt mặt dưới B.Cu được mặt phẳng In1.Cu che chắn khỏi từ trường cuộn cảm L1.", "Tối ưu EMI mạch nguồn xung: ")
-add_bullet("Phân bố công thái học 2 mặt: Toàn bộ linh kiện cao và cổng giao tiếp người dùng đặt ở mặt trên F.Cu (Jack DC J1, USB-C J2, QWIIC J15, nút RST/BOOT, LED PWR/D13/NeoPixel, 12 cổng Grove 3×4, 4 Servo + tụ C18 470 µF, 4 header UNO). Các linh kiện SMD phẳng nhỏ (bảo vệ ngược cực D1/Q1/D2, tụ decoupling MCU C11–C13/C17, bộ đệm U6, điện trở kéo lên I²C, jumper JP1) bố trí gọn mặt dưới B.Cu ngoài vùng RF Keepout.", "Bố trí 2 mặt hợp lý: ")
-add_bullet("Tản nhiệt LDO AP2114H-3.3 (U3): Tab chân 2 (+3V3) của U3 được mở rộng thành vùng đồng đặc 20,4 mm² trên lớp F.Cu và khâu trực tiếp bằng 4 via nhiệt (0,60/0,30 mm) xuống mặt phẳng +3V3 rộng 2.135,5 mm² ở lớp In2.Cu, hạ R_θJA hiệu dụng từ 128 °C/W xuống ≈ 65 °C/W.", "Tản nhiệt LDO 3,3 V: ")
+add_bullet("Phân bố công thái học 2 mặt: Toàn bộ linh kiện cao và cổng giao tiếp người dùng đặt ở mặt trên F.Cu (Jack DC J1, USB-C J2, QWIIC J15, nút RST/BOOT, LED PWR/D13/NeoPixel, 12 cổng Grove 3×4, 4 Servo + tụ C18 470 µF, 4 header UNO). Các linh kiện SMD phẳng nhỏ (cầu chì tự phục hồi PTC F1 1812, bảo vệ ngược cực D1/Q1/D2, hệ tụ lọc C19–C30 gồm tụ Tantalum mỏng 100 µF C25, tụ decoupling MCU C11–C13/C26, bộ đệm U6, điện trở kéo lên I²C, jumper JP1) bố trí gọn mặt dưới B.Cu ngoài vùng RF Keepout.", "Bố trí 2 mặt hợp lý: ")
+add_bullet("Tản nhiệt LDO AP2114H-3.3 (U3): Tab chân 2 (+3V3) của U3 được mở rộng thành vùng đồng đặc 22,1 mm² trên lớp F.Cu và khâu trực tiếp bằng 4 via nhiệt (0,60/0,30 mm) xuống mặt phẳng +3V3 rộng 2.128,3 mm² ở lớp In2.Cu, hạ R_θJA hiệu dụng từ 128 °C/W xuống ≈ 65 °C/W.", "Tản nhiệt LDO 3,3 V: ")
 
 add_h2("5.3. Hình ảnh Layout 2D các lớp đồng và kết quả kiểm tra DRC")
 add_figure(os.path.join(FIG_DIR, "fig12_pcb_top_fcu.png"),
-           "Hình 13: Layout 2D Lớp trên (F.Cu + F.Silkscreen + Edge.Cuts) — 491 đoạn mạch, bus Servo 1,30 mm, pad nhiệt U3, vùng cấm đồng anten",
+           "Hình 13: Layout 2D Lớp trên (F.Cu + F.Silkscreen + Edge.Cuts) — 550 đoạn mạch, bus Servo 1,30 mm, pad nhiệt U3, vùng cấm đồng anten",
            width_cm=14.6)
 add_figure(os.path.join(FIG_DIR, "fig13_pcb_in1_gnd.png"),
-           "Hình 14: Layout 2D Lớp nội 1 (In1.Cu) — Mặt phẳng GND liền mạch 100% (2.852,3 mm², 0 đường tín hiệu, tự động khoét trống dưới anten)",
+           "Hình 14: Layout 2D Lớp nội 1 (In1.Cu) — Mặt phẳng GND liền mạch 100% (2.831,3 mm², 0 đường tín hiệu, tự động khoét trống dưới anten)",
            width_cm=14.6)
 add_figure(os.path.join(FIG_DIR, "fig14_pcb_in2_pwr.png"),
-           "Hình 15: Layout 2D Lớp nội 2 (In2.Cu) — Mặt phẳng nguồn thuần tách sạch +3V3 (2.135,5 mm²) và +5V (623,5 mm², khe tách 0,80 mm, 0 tín hiệu)",
+           "Hình 15: Layout 2D Lớp nội 2 (In2.Cu) — Mặt phẳng nguồn thuần tách sạch +3V3 (2.128,3 mm²) và +5V (614,6 mm², khe tách 0,80 mm, 0 tín hiệu)",
            width_cm=14.6)
 add_figure(os.path.join(FIG_DIR, "fig15_pcb_bot_bcu.png"),
-           "Hình 16: Layout 2D Lớp dưới (B.Cu + B.Silkscreen soi gương) — 541 đoạn mạch, cặp vi sai USB 90 Ω, bảo vệ đầu vào & in lụa Jumper A0",
+           "Hình 16: Layout 2D Lớp dưới (B.Cu + B.Silkscreen soi gương) — 595 đoạn mạch, cặp vi sai USB 90 Ω, cầu chì PTC F1, tụ lọc C19–C30 & Jumper A0",
            width_cm=14.6)
 
 add_p(
     "Kiểm tra quy tắc thiết kế (DRC) chạy bằng KiCad 10 CLI với đầy đủ cờ kiểm tra nghiêm ngặt nhất (--severity-all --refill-zones "
-    "--schematic-parity --exit-code-violations). Kết quả xác nhận: 0 lỗi DRC, 0 chân chưa nối (319/319 pad thuộc 65 net kết nối hoàn toàn), "
+    "--schematic-parity --exit-code-violations). Kết quả xác nhận: 0 lỗi DRC, 0 chân chưa nối (345/345 pad thuộc 66 net kết nối hoàn toàn), "
     "0 đảo đồng cô lập và 0 sai khác Schematic–PCB."
 )
 add_figure(os.path.join(FIG_DIR, "fig17_drc_report.png"),
@@ -751,8 +752,8 @@ add_figure(os.path.join(FIG_DIR, "fig17_drc_report.png"),
 add_h1("6. Kết quả 3D", page_break=True)
 
 add_p(
-    "Toàn bộ 81 footprint trên bo mạch (gồm 74 linh kiện điện tử, 4 lỗ bắt vít M3 và 3 fiducial) đều đã được gắn mô hình 3D STEP chuẩn xác "
-    "về kích thước, tọa độ chân và hướng cắm cơ khí (kể cả Jack DC 12 V PJ-002A, USB-C 16P, hai nút bấm SMD RESET/BOOT và 12 cổng Grove đứng). "
+    "Toàn bộ 94 footprint trên bo mạch (gồm 87 linh kiện điện tử, 4 lỗ bắt vít M3 và 3 fiducial) đều đã được gắn mô hình 3D STEP chuẩn xác "
+    "về kích thước, tọa độ chân và hướng cắm cơ khí (kể cả Jack DC 12 V PJ-002A, cầu chì PTC F1 1812, tụ bulk 100 µF C25, USB-C 16P, hai nút bấm SMD RESET/BOOT và 12 cổng Grove đứng). "
     "Các hình 18–22 trình bày ảnh kết xuất raytracing độ phân giải cao 2400 × 1800 px từ KiCad 10."
 )
 
@@ -1084,8 +1085,8 @@ add_code_block(
     "│   ├── sym-lib-table                # Ánh xạ thư viện Symbol cục bộ (${KIPRJMOD})\n"
     "│   ├── fp-lib-table                 # Ánh xạ thư viện Footprint cục bộ (${KIPRJMOD})\n"
     "│   └── libraries/\n"
-    "│       ├── YoloUNO.kicad_sym        # 32 ký hiệu mạch đã chuẩn hóa (gồm cả Power)\n"
-    "│       └── YoloUNO.pretty/          # 28 tệp .kicad_mod kèm đường dẫn 3D STEP\n"
+    "│       ├── YoloUNO.kicad_sym        # 33 ký hiệu mạch đã chuẩn hóa (gồm cả PTC & Power)\n"
+    "│       └── YoloUNO.pretty/          # 30 tệp .kicad_mod kèm đường dẫn 3D STEP\n"
     "├── outputs/                         # Schematic PDF, 2D PDF, 3D PNG, BOM, Gerbers, ERC/DRC\n"
     "└── scripts/                         # Kịch bản Python kiểm chứng & tự động hóa"
 )
@@ -1115,6 +1116,7 @@ add_styled_table(
         ["USB_C_Receptacle_HRO_TYPE-C-31-M-12", "Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal.step", "Offset (0,0,0) | Scale (1,1,1) | Rotate (0,0,0)"],
         ["SW_Push_1P1T_XKB_TS-1187A", "Button_Switch_SMD.3dshapes/SW_Push_1P1T_NO_E-Switch_TL3301NxxxxxG.step", "Offset (0,0,0) | Scale (0.70, 0.82, 0.85) | Rotate (0,0,0)"],
         ["NS-Tech_Grove_1x04_P2mm_Vertical", "Connector_JST.3dshapes/JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical.step", "Offset (0,0,0) | Scale (1,1,1) | Rotate Z = +90°"],
+        ["Fuse_1812_4532Metric", "Resistor_SMD.3dshapes/R_1812_4532Metric.step", "Offset (0,0,0) | Scale (1,1,1) | Rotate (0,0,0)"],
     ],
     col_widths_cm=[4.8, 7.2, 4.8],
     font_size=8.6,
@@ -1135,7 +1137,7 @@ add_p(
 )
 add_p(
     "Bước 3 — Gán đầy đủ mã linh kiện (MPN, LCSC) và Footprint: Nhấn Tools → Edit Symbol Fields Table... để kiểm tra và điền hàng loạt 3 trường bắt buộc "
-    "(Footprint, MPN, LCSC) cho tất cả 81 ký hiệu trong một bảng duy nhất — tránh bỏ sót linh kiện khi xuất BOM."
+    "(Footprint, MPN, LCSC) cho tất cả 94 ký hiệu trong một bảng duy nhất — tránh bỏ sót linh kiện khi xuất BOM."
 )
 add_p(
     "Bước 4 — Kiểm tra Quy tắc Điện (ERC): Vào Inspect → Electrical Rules Checker → Run ERC (hoặc dùng dòng lệnh kicad-cli sch erc --severity-all --exit-code-violations). "
@@ -1147,7 +1149,7 @@ add_p(
 add_h2("8.4. Chuyển sang PCB, thiết lập đường viền Arduino UNO R3 và Design Rules")
 add_p(
     "Bước 1 — Cập nhật PCB từ Schematic: Mở PCB Editor (YoloUNO.kicad_pcb) → nhấn phím F8 (Tools → Update PCB from Schematic...) → chọn 'Update footprints' và 'Delete footprints with no symbols' → Update PCB. "
-    "Toàn bộ 81 footprint và 65 net dây bay (ratsnest) sẽ được đưa vào không gian thiết kế."
+    "Toàn bộ 94 footprint và 66 net dây bay (ratsnest) sẽ được đưa vào không gian thiết kế."
 )
 add_p(
     "Bước 2 — Thiết lập Stack-up 4 lớp và Design Rules: Vào File → Board Setup:"
@@ -1208,7 +1210,7 @@ add_code_block(
 )
 
 add_figure(os.path.join(FIG_DIR, "fig19_pth_drill_map.png"),
-           "Hình 24: Bản đồ lỗ khoan mạ đồng (YoloUNO-PTH-drl_map.pdf) xuất từ KiCad 10 — 340 lỗ PTH trên 6 mũi khoan (0,20–1,60 mm)",
+           "Hình 24: Bản đồ lỗ khoan mạ đồng (YoloUNO-PTH-drl_map.pdf) xuất từ KiCad 10 — 368 lỗ PTH trên 6 mũi khoan (0,20–1,60 mm)",
            width_cm=12.4)
 
 add_p(
@@ -1290,6 +1292,10 @@ add_styled_table(
          "Sinh BOM Excel đa trang có công thức SUM, xuất Gerber/Drill, vẽ sơ đồ khối và biên soạn báo cáo Phần B.",
          "Tạo hoàn chỉnh bộ sản phẩm nộp Table 3 kèm hướng dẫn KiCad 10 và tệp PDF báo cáo.",
          "Rà soát đối chiếu từng con số ERC/DRC/BOM/Gerber, mở kiểm tra trực quan toàn bộ 5 ảnh 3D, sơ đồ khối và từng trang PDF báo cáo."],
+        ["9", "Google Antigravity (Gemini)", "Cải tiến Rev 1.1: PTC F1, tụ lọc C19–C30 & sửa chữ Schematic",
+         "Bổ sung cầu chì tự phục hồi MF-MSMF110/16X-2 vào khối 4.1, thêm tụ lọc nhiễu C19–C30 và sửa chữ Q1/D1/L1/SW bị xoay chồng trong Schematic.",
+         "Xác định góc xoay thuộc tính KiCad 10 là (-rot)%360, bổ sung F1 + 12 tụ lọc (94 footprint / 87 linh kiện) và đi dây lại 4 lớp.",
+         "Mở kiểm tra trực quan cả 5 trang Schematic PDF (0 chồng chữ), ảnh 3D Bottom thấy rõ F1 & C25, xác minh lại ERC=0 và DRC=0/0/0."],
     ],
     col_widths_cm=[0.6, 2.3, 2.6, 3.2, 3.8, 4.3],
     font_size=8.0,
@@ -1326,7 +1332,7 @@ add_styled_table(
     ["Hạng mục", "Dương Quốc Anh (2410053)", "Hoàng Trọng Đại (2510284)", "Ghi chú"],
     [
         ["Phân tích yêu cầu, sơ đồ khối", "Chủ trì phân tích R1–R11, vẽ sơ đồ khối hệ thống & ngân sách dòng", "Đọc đặc tả Yolo UNO, đối chiếu Bảng 2 pinout & chốt kiến trúc 4 lớp", "Thống nhất cùng nhóm ở Phase 0–1"],
-        ["Lựa chọn linh kiện & BOM", "Chọn & so sánh khối nguồn (TVS, P-MOS, Buck TPS54202, Mux TPS2116, LDO AP2114H)", "Chọn khối MCU N16R8, USB-C/ESD, chuyển mức SN74LV1T34, 12 Grove, QWIIC, Servo & tra mã LCSC", "100% đồng bộ 43 mã MPN / 74 linh kiện"],
+        ["Lựa chọn linh kiện & BOM", "Chọn & so sánh khối nguồn (PTC F1, TVS, P-MOS, Buck TPS54202, Mux TPS2116, LDO AP2114H)", "Chọn khối MCU N16R8, USB-C/ESD, chuyển mức SN74LV1T34, 12 Grove, QWIIC, Servo, tụ lọc C19–C30 & tra mã LCSC", "100% đồng bộ 46 mã MPN / 87 linh kiện"],
         ["Schematic & ERC", "Thiết kế trang 01_Power_Supply & 02_MCU_ESP32S3, xây thư viện tự chứa", "Thiết kế trang 03_USB_and_LEDs & 04_Peripherals_and_Headers, rà soát ERC 0 lỗi", "Đạt 0 Errors / 0 Warnings"],
         ["Layout PCB 4 lớp, DRC & 3D", "Định hình Edge.Cuts UNO R3, stack-up 4 lớp, đi dây cặp USB 90 Ω, Buck & vùng đồng", "Bố trí 12 Grove/Servo/SMD mặt dưới, sửa mô hình 3D STEP, rà soát DRC 0 lỗi & xuất Gerber", "Đạt 0 DRC / 0 Unconnected / 0 Parity"],
         ["Trả lời câu hỏi Câu [1]–[13]", "Chủ trì tính toán & trích dẫn datasheet Câu [1]–[6] và Câu [13]", "Chủ trì tính toán & trích dẫn datasheet Câu [7]–[12], kiểm chéo số liệu Python", "Cả hai thành viên nắm vững cả 13 câu"],
@@ -1344,12 +1350,13 @@ add_styled_table(
 add_h1("11. Kết luận")
 
 add_p(
-    "Nhóm đã hoàn thành thiết kế lại trọn vẹn bo mạch Yolo UNO sử dụng vi điều khiển ESP32-S3-WROOM-1-N16R8 theo chuẩn cơ khí Arduino UNO R3 "
+    "Nhóm đã hoàn thành thiết kế lại trọn vẹn bo mạch Yolo UNO (Rev 1.1) sử dụng vi điều khiển ESP32-S3-WROOM-1-N16R8 theo chuẩn cơ khí Arduino UNO R3 "
     "(68,58 × 53,34 mm) trên cấu trúc PCB 4 lớp chuyên nghiệp bằng KiCad 10.0.8. Toàn bộ 11 yêu cầu kỹ thuật R1–R11 đều được đáp ứng 100% "
-    "và kiểm chứng nghiêm ngặt: sơ đồ nguyên lý phân cấp 5 trang A3 đạt 0 Errors / 0 Warnings ERC; layout PCB 4 lớp đạt 0 DRC Violations / "
+    "và kiểm chứng nghiêm ngặt, kèm nâng cấp cầu chì tự phục hồi PTC Bourns MF-MSMF110/16X-2 cùng hệ tụ lọc gốm/tantalum đa tầng (C19–C30): "
+    "sơ đồ nguyên lý phân cấp 5 trang A3 đạt 0 Errors / 0 Warnings ERC; layout PCB 4 lớp (94 footprint, 345 pad, 66 net) đạt 0 DRC Violations / "
     "0 Unconnected Pads / 0 Schematic Parity Errors với hai lớp nội hoàn toàn thuần khiết (In1.Cu 100% GND liền mạch, In2.Cu 100% nguồn tách +3V3/+5V, "
     "cặp vi sai USB 90 Ω lệch dài chỉ 0,67 mm, trục Servo +5V rộng 1,30 mm kết hợp mặt phẳng +5V, và anten ESP32-S3 không có đồng ở cả 4 lớp). "
-    "Bộ sản phẩm kèm đầy đủ 5 ảnh 3D raytracing sắc nét, mô hình cơ khí STEP, BOM thương mại (ước tính $11,30 USD/bo chưa tính gia công PCB), "
+    "Bộ sản phẩm kèm đầy đủ 5 ảnh 3D raytracing sắc nét, mô hình cơ khí STEP, BOM thương mại (87 linh kiện điện / 46 mã MPN, ước tính $11,91 USD/bo chưa tính gia công PCB), "
     "tệp Pick-and-Place CPL và bộ Gerber/Excellon sẵn sàng đặt mạch thực tế."
 )
 add_p(
@@ -1365,7 +1372,7 @@ add_p(
 # ==============================================================================
 add_h1("Phụ lục", page_break=True)
 
-add_h2("Phụ lục A: Bảng kê vật tư đầy đủ (Full Bill of Materials — 74 linh kiện điện / 43 mã MPN)")
+add_h2("Phụ lục A: Bảng kê vật tư đầy đủ (Full Bill of Materials — 87 linh kiện điện / 46 mã MPN)")
 add_p("Bảng BOM đầy đủ đồng bộ 1-1 với sơ đồ nguyên lý và PCB (chi tiết file Excel đa trang nằm trong outputs/bom/YoloUNO_BOM_Final.xlsx):")
 
 bom_rows = []
@@ -1380,7 +1387,7 @@ with open(BOM_CSV, "r", encoding="utf-8-sig") as f:
             r["Item"], r["Designator"], str(q), r["Value"],
             r["Footprint"][:26], r["MPN"], r["LCSC"], f"${ep:.2f}"
         ])
-bom_rows.append(["TỔNG", "57 dòng (43 MPN)", str(tot_q), "74 linh kiện điện (+7 cơ khí)", "81 footprint tổng", "Ước tính BOM", "LCSC/DigiKey", f"${tot_p:.2f}"])
+bom_rows.append(["TỔNG", "63 dòng (46 MPN)", str(tot_q), "87 linh kiện điện (+7 cơ khí)", "94 footprint tổng", "Ước tính BOM", "LCSC/DigiKey", f"${tot_p:.2f}"])
 
 add_styled_table(
     ["#", "Designator", "SL", "Giá trị", "Footprint", "MPN", "LCSC", "Thành tiền"],

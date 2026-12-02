@@ -476,26 +476,33 @@ add_via(20.35, 7.20, "+5V")
 add_poly_track([(20.35, 7.20), (21.20, 8.05), (21.66, 8.05)], 0.32, 1, "+5V")
 print("  [OK] Servo +5V 1.30 mm backbone & NW/East +5V local connections routed.")
 
-# 1E. U3 (AP2114H-3.3) 4x Thermal Vias (+3V3) down to In2.Cu +3V3 plane
-for vx, vy in [(25.10, 37.80), (25.10, 39.60), (25.10, 41.20), (28.55, 40.40)]:
+# 1E. U3 (AP2114H-3.3) 4x Thermal Vias (+3V3) down to In2.Cu +3V3 plane (clear of Q1/R1/C9/C25!)
+for vx, vy in [(25.10, 39.20), (25.10, 37.40), (28.30, 37.40), (28.55, 40.40)]:
     add_via(vx, vy, "+3V3")
-add_poly_track([(25.10, 37.80), (26.60, 39.05), (25.10, 39.60), (25.10, 41.20)], 0.50, 0, "+3V3")
+add_poly_track([(25.10, 37.40), (25.10, 39.20), (26.60, 39.05), (28.30, 37.40)], 0.50, 0, "+3V3")
 add_poly_track([(26.60, 39.05), (28.55, 40.40)], 0.50, 0, "+3V3")
 add_poly_track([(26.60, 45.35), (26.60, 39.05)], 0.80, 0, "+3V3")
 add_poly_track([(28.55, 40.40), (28.55, 38.50), (28.38, 36.20)], 0.45, 1, "+3V3")
 print("  [OK] U3 AP2114H-3.3 4x thermal vias & LDO output caps routed.")
 
-# 1F. VIN_RAW (0.80 mm on B.Cu, 0 vias)
-add_poly_track([(13.50, 41.80), (15.66, 40.00)], 0.80, 1, "/01_Power_Supply/VIN_RAW")
-add_poly_track([(13.50, 41.80), (15.35, 45.40)], 0.80, 1, "/01_Power_Supply/VIN_RAW")
+# 1F. VIN_RAW -> F1 (PTC 1.1A) -> VIN_FUSED (D1 TVS + Q1 Drain), 0.80 mm wide on B.Cu, 0 vias!
+p_j1_1 = get_pad("J1", "1")
+p_f1_1 = get_pad("F1", "1")
+p_f1_2 = get_pad("F1", "2")
+p_d1_2 = get_pad("D1", "2")
+p_q1_3 = get_pad("Q1", "3")
+add_poly_track([(p_j1_1["cx"], p_j1_1["cy"]), (p_f1_1["cx"], p_f1_1["cy"])], 0.80, 1, "/01_Power_Supply/VIN_RAW")
+add_poly_track([(p_f1_2["cx"], p_f1_2["cy"]), (p_q1_3["cx"], p_q1_3["cy"])], 0.80, 1, "/01_Power_Supply/VIN_FUSED")
+add_poly_track([(p_f1_2["cx"], p_f1_2["cy"]), (p_f1_2["cx"], p_d1_2["cy"]), (p_d1_2["cx"], p_d1_2["cy"])], 0.80, 1, "/01_Power_Supply/VIN_FUSED")
 
 # 1G. Fine-pitch clean escapes (J2 USB-C & U2 TPS2116)
-# J2 VBUS bridge & U5.5 escape
+# J2 VBUS bridge, C27 (10uF B.Cu) & U5.5 escape
 add_poly_track([(8.84, 9.65), (10.60, 9.65)], 0.35, 0, "VBUS", clr=0.155)
 add_poly_track([(8.84, 14.55), (11.20, 14.55), (12.42, 15.20)], 0.35, 0, "VBUS", clr=0.155)
 add_via(10.60, 9.65, "VBUS")
 add_via(11.00, 14.55, "VBUS")
-add_poly_track([(10.60, 9.65), (10.60, 14.15), (11.00, 14.55)], 0.45, 1, "VBUS")
+p_c27_1 = get_pad("C27", "1")
+add_poly_track([(10.60, 9.65), (p_c27_1["cx"], 9.65), (p_c27_1["cx"], p_c27_1["cy"]), (p_c27_1["cx"], 14.55), (11.00, 14.55)], 0.40, 1, "VBUS")
 # U5.5 (14.34, 11.80) -> east between USB vias (at X=15.15, Y=10.85/12.75) -> (15.95, 11.80) -> (15.95, 13.60) -> via (16.00, 13.60)!
 add_poly_track([(14.34, 11.80), (15.95, 11.80), (15.95, 13.60), (16.00, 13.60)], 0.20, 0, "VBUS", clr=0.155)
 add_via(16.00, 13.60, "VBUS")
@@ -525,10 +532,13 @@ add_poly_track([(61.57, 34.50), (64.10, 34.50), (64.10, 42.70), (60.55, 42.70), 
 add_poly_track([(56.26, 46.65), (54.20, 46.65), (54.20, 46.40)], 0.20, 0, "GND", clr=0.155)
 add_via(54.20, 46.40, "GND")
 
-# Local analog & protection nets on B.Cu (ZERO warnings!)
-# Net-(D2-A): Q1.1 (17.94, 39.05) <-> D2.2 (20.35, 37.80) <-> R1.1 (23.03, 40.30) [go south around D2.1 @ 23.65, 37.80!]
-add_poly_track([(17.94, 39.05), (20.35, 39.05), (20.35, 37.80)], 0.22, 1, "Net-(D2-A)")
-add_poly_track([(20.35, 39.05), (20.35, 39.30), (23.03, 39.30), (23.03, 40.30)], 0.22, 1, "Net-(D2-A)")
+# Local analog & protection nets on B.Cu (dynamic pad coords, ZERO warnings!)
+# Net-(D2-A): Q1.1 <-> D2.2 <-> R1.1
+p_q1_1 = get_pad("Q1", "1")
+p_d2_2 = get_pad("D2", "2")
+p_r1_1 = get_pad("R1", "1")
+add_poly_track([(p_q1_1["cx"], p_q1_1["cy"]), (p_r1_1["cx"], p_q1_1["cy"]), (p_r1_1["cx"], p_r1_1["cy"])], 0.22, 1, "Net-(D2-A)")
+add_poly_track([(p_q1_1["cx"], p_q1_1["cy"]), (p_q1_1["cx"], 39.50), (p_d2_2["cx"], 39.50), (p_d2_2["cx"], p_d2_2["cy"])], 0.22, 1, "Net-(D2-A)")
 
 # Net-(JP1-B): JP1.3 (46.20, 45.00) <-> R16.2 (46.68, 42.00) <-> R17.1 (48.32, 39.50)
 add_poly_track([(46.20, 45.00), (46.20, 42.48), (46.68, 42.00)], 0.22, 1, "Net-(JP1-B)")
@@ -544,10 +554,15 @@ add_via(46.80, 16.40, "+3V3")
 add_poly_track([(8.84, 8.85), (7.93, 7.78)], 0.35, 0, "GND", clr=0.155)
 add_poly_track([(8.84, 15.35), (7.93, 16.42)], 0.35, 0, "GND", clr=0.155)
 
-# Tie ESP32 decoupling caps C11.1/C12.1/R7.1 (+3V3) on B.Cu to one dedicated clean via into In2.Cu!
-add_poly_track([(12.95, 21.00), (12.95, 22.50), (12.78, 24.00), (12.83, 27.00)], 0.30, 1, "+3V3")
-add_via(13.60, 22.50, "+3V3")
-add_poly_track([(12.95, 22.50), (13.60, 22.50)], 0.30, 1, "+3V3")
+# Tie ESP32 3-decade decoupling caps C11.1/C26.1/C12.1/R7.1 (+3V3) & C11.2/C26.2/C12.2 (GND) cleanly on B.Cu!
+p_c11_1, p_c26_1, p_c12_1, p_r7_1 = get_pad("C11", "1"), get_pad("C26", "1"), get_pad("C12", "1"), get_pad("R7", "1")
+p_c11_2, p_c26_2, p_c12_2 = get_pad("C11", "2"), get_pad("C26", "2"), get_pad("C12", "2")
+add_poly_track([(p_c11_1["cx"], p_c11_1["cy"]), (p_c26_1["cx"], p_c26_1["cy"]), (p_c12_1["cx"], p_c12_1["cy"]), (p_r7_1["cx"], p_r7_1["cy"])], 0.28, 1, "+3V3")
+add_via(13.60, 22.30, "+3V3")
+add_poly_track([(p_c26_1["cx"], p_c26_1["cy"]), (13.60, 22.30)], 0.28, 1, "+3V3")
+add_poly_track([(p_c11_2["cx"], p_c11_2["cy"]), (p_c26_2["cx"], p_c26_2["cy"]), (p_c12_2["cx"], p_c12_2["cy"])], 0.28, 1, "GND")
+add_via(9.80, 22.30, "GND")
+add_poly_track([(p_c26_2["cx"], p_c26_2["cy"]), (9.80, 22.30)], 0.28, 1, "GND")
 
 # Tie LDO caps C10.2/C9.2 (GND) on B.Cu to one clean GND via into In1.Cu!
 add_poly_track([(26.83, 36.20), (26.65, 38.50)], 0.30, 1, "GND")
@@ -568,6 +583,17 @@ for cvx, cvy in [(61.80, 48.30), (60.55, 48.30), (63.60, 46.50)]:
     if via_clear(cvx, cvy, "GND", clr=0.16)[0] and seg_clear(60.55, 46.50, cvx, cvy, 0.25, 1, "GND", clr=0.16)[0]:
         add_poly_track([(60.55, 46.50), (cvx, cvy)], 0.25, 1, "GND")
         add_via(cvx, cvy, "GND")
+        break
+# R6.2 (56.18, 48.00, B) -> pre-tie cleanly to GND via before Stage 2 so B.Cu GND has zero islands!
+p_r6_2 = get_pad("R6", "2")
+for rvx, rvy in [(55.60, 47.00), (54.40, 48.40), (56.18, 46.80), (54.20, 46.40)]:
+    if (rvx, rvy) == (54.20, 46.40):
+        if seg_clear(p_r6_2["cx"], p_r6_2["cy"], 54.20, 48.00, 0.22, 1, "GND", clr=0.155)[0] and seg_clear(54.20, 48.00, 54.20, 46.40, 0.22, 1, "GND", clr=0.155)[0]:
+            add_poly_track([(p_r6_2["cx"], p_r6_2["cy"]), (54.20, 48.00), (54.20, 46.40)], 0.22, 1, "GND")
+            break
+    elif via_clear(rvx, rvy, "GND", clr=0.16)[0] and seg_clear(p_r6_2["cx"], p_r6_2["cy"], rvx, rvy, 0.22, 1, "GND", clr=0.155)[0]:
+        add_poly_track([(p_r6_2["cx"], p_r6_2["cy"]), (rvx, rvy)], 0.22, 1, "GND")
+        add_via(rvx, rvy, "GND")
         break
 
 # 1H. Pre-allocated Clean Staggered Fanout Escapes for U4 (ESP32-S3-WROOM-1, 1.27 mm pitch)!

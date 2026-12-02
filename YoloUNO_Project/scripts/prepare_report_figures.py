@@ -161,28 +161,28 @@ def draw_arrow(pts, color=(40, 50, 70), width=4, label=None, lpos=None, lcolor=N
 
 # --- TOP ROW: POWER ARCHITECTURE (RED / ORANGE / GREEN) ---
 draw_box(40, 145, 370, 325, "1. NGUỒN VÀO & BẢO VỆ",
-         ["• J1: Jack DC 5521 (6–12 V)", "• D1: SMBJ15CA (TVS ±15 V)", "• Q1: AO3407A (P-MOS ngược cực)", "• D2: BZT52C10 (10 V) + R1 47k", "• C1 47µF/25V + C2 100nF"],
+         ["• J1: Jack DC 5521 (6–12 V)", "• F1: MF-MSMF110/16X-2 (PTC 1.1A)", "• D1: SMBJ15CA (TVS ±15 V)", "• Q1: AO3407A + D2 10V + R1 47k", "• C1 47µF + C2 100nF + C19 10nF"],
          (255, 245, 242), (185, 50, 35))
 
 draw_box(470, 145, 830, 325, "2. HẠ ÁP BUCK 5 V (500 kHz)",
-         ["• U1: TPS54202DDCR (2 A max)", "• L1: SRN6045TA 15 µH (2.9 A)", "• C3 10µF/25V, C5/C6 2×22µF", "• R3 68k / R4 9.1k → VOUT=5.05V", "• η ≈ 88% (tổn hao 0.68 W @1A)"],
+         ["• U1: TPS54202DDCR (2 A max)", "• L1: SRN6045TA 15 µH (2.9 A)", "• C3 10µF+C20 100nF; C5/C6/C21", "• R3 68k / R4 9.1k → VOUT=5.05V", "• η ≈ 88% (tổn hao 0.68 W @1A)"],
          (255, 249, 238), (210, 110, 20))
 
 draw_box(930, 145, 1320, 325, "3. CHỌN NGUỒN POWER-PATH",
-         ["• U2: TPS2116DRLR (2.5 A, 40mΩ)", "• Ưu tiên DC Buck (VSW = 4.60 V)", "• Tự chuyển USB khi rút DC", "• Chặn dòng ngược tuyệt đối", "• Sụt áp ~40 mV @1A (C7 10µF)"],
+         ["• U2: TPS2116DRLR (2.5 A, 40mΩ)", "• Ưu tiên DC Buck (VSW = 4.60 V)", "• Tự chuyển USB khi rút DC", "• Chặn dòng ngược tuyệt đối", "• C22 10µF(VBUS) + C7/C23 (+5V)"],
          (254, 244, 255), (138, 43, 150))
 
 draw_box(1430, 145, 1790, 325, "4. ỔN ÁP LDO 3,3 V",
-         ["• U3: AP2114H-3.3TRG1 (1.0 A)", "• SOT-223 + 20.4mm² pad + 4 via", "• VDO=450 mV, IQ=60 µA", "• C8 10µF, C9 22µF, C10 100nF", "• D3 PWR LED (R11 470Ω, 2.55mA)"],
+         ["• U3: AP2114H-3.3TRG1 (1.0 A)", "• SOT-223 + 22.1mm² pad + 4 via", "• C8 10µF+C24 100nF (In)", "• C25 100µF + C9 22µF + C10 100nF", "• D3 PWR LED (R11 470Ω, 2.55mA)"],
          (238, 252, 243), (28, 128, 72))
 
 draw_box(1860, 145, 2160, 325, "4× SERVO GVS (+5V)",
-         ["• J21–J24 (D2, D13, D12, D11)", "• C18: 470 µF / 10 V Low-ESR", "• Bus F.Cu 1.30 mm (>0.781 mm)", "• + In2.Cu mặt phẳng +5V", "• Dòng đỉnh: ~1.2–1.6 A"],
+         ["• J21–J24 (D2, D13, D12, D11)", "• C18: 470 µF + C28: 100 nF HF", "• Bus F.Cu 1.30 mm (>0.781 mm)", "• + In2.Cu mặt phẳng +5V", "• Dòng đỉnh: ~1.2–1.6 A"],
          (255, 243, 246), (180, 35, 75))
 
 # --- LEFT COLUMN: USB-C & DISPLAY ---
 draw_box(40, 420, 420, 630, "6. USB TYPE-C & BẢO VỆ ESD",
-         ["• J2: USB-C 16P (HRO TYPE-C-31)", "• R9, R10: 2× 5.10 kΩ độc lập (CC1/2)", "• U5: USBLC6-2SC6 (2.5 pF ESD)", "• C14: 100 nF VBUS bypass", "• Cặp vi sai 90 Ω (w=0.25, s=0.20)", "• Độ lệch chiều dài: 0.67 mm (≤7.5)"],
+         ["• J2: USB-C 16P (HRO TYPE-C-31)", "• R9, R10: 2× 5.10 kΩ độc lập (CC1/2)", "• U5: USBLC6-2SC6 (2.5 pF ESD)", "• C27 10 µF + C14 100 nF VBUS", "• Cặp vi sai 90 Ω (w=0.25, s=0.20)", "• Độ lệch chiều dài: 0.67 mm (≤7.5)"],
          (238, 246, 255), (30, 95, 175))
 
 draw_box(40, 720, 420, 960, "7. HIỂN THỊ & CHUYỂN MỨC",
@@ -198,7 +198,7 @@ draw_box(540, 460, 1260, 1010, "5. VI ĐIỀU KHIỂN TRUNG TÂM — ESP32-S3-WR
          ["• CPU: Dual-Core Xtensa LX7 240 MHz • Wi-Fi 2.4 GHz + BLE 5.0 (Anten PCB mép Tây)",
           "• Bộ nhớ: 16 MB Quad Flash (3.3 V) + 8 MB Octal PSRAM (3.3 V)",
           "• GPIO35, GPIO36, GPIO37: Dự trữ nội bộ Octal PSRAM → ĐỂ TRỐNG (NC)",
-          "• Nguồn cấp: +3V3 (C11 22 µF + C12 100 nF sát chân; 350 mA TB / 600 mA đỉnh)",
+          "• Nguồn cấp: +3V3 (C11 22 µF + C26 1 µF + C12 100 nF sát chân; 350 mA TB / 600 mA đỉnh)",
           "• Vùng cấm đồng RF (RF Keepout) cả 4 lớp dưới anten (0 mm² đồng)",
           "------------------------------------------------------------------------------------",
           "• UART0: D0/RX (GPIO44), D1/TX (GPIO43)  |  USB Native: D-/D+ (GPIO19/20)",
@@ -285,14 +285,14 @@ sd.text((SW // 2, 48), "CẤU TRÚC STACK-UP PCB 4 LỚP FR4 (1,60 mm — 1 oz) 
 
 layers_spec = [
     ("Solder Mask (Top)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "Màu xanh lá chuẩn, hở pad ENIG/HASL"),
-    ("L1 — F.Cu (Top Signal + Power)", "35 µm (1 oz)", (205, 72, 52), (255, 255, 255), 54, "491 đoạn mạch • Buck SW/BOOT (0 via) • Bus Servo +5V 1.30 mm • Pad nhiệt U3 20.4 mm² • Đổ GND 1654 mm²"),
+    ("L1 — F.Cu (Top Signal + Power)", "35 µm (1 oz)", (205, 72, 52), (255, 255, 255), 54, "550 đoạn mạch • Buck SW/BOOT (0 via) • Bus Servo +5V 1.30 mm • Pad nhiệt U3 22.1 mm² • Đổ GND 1601 mm²"),
     ("Prepreg FR4 (εr ≈ 4.2–4.5)", "0.20 mm", (222, 210, 165), (45, 40, 20), 46, "Điện môi mỏng h = 0.20 mm → kiểm soát trở kháng vi sai 90 Ω (w = 0.25 mm, s = 0.20 mm)"),
-    ("L2 — In1.Cu (Solid GND Plane)", "35 µm (1 oz)", (42, 138, 86), (255, 255, 255), 58, "100% MẶT PHẲNG GND LIỀN MẠCH (2.852,3 mm², 0 đoạn tín hiệu) • Vùng cấm đồng anten ESP32-S3"),
+    ("L2 — In1.Cu (Solid GND Plane)", "35 µm (1 oz)", (42, 138, 86), (255, 255, 255), 58, "100% MẶT PHẲNG GND LIỀN MẠCH (2.831,3 mm², 0 đoạn tín hiệu) • Vùng cấm đồng anten ESP32-S3"),
     ("Core FR4 (Lõi trung tâm)", "1.06 mm", (195, 182, 132), (45, 40, 20), 96, "Lõi FR4 cứng cách ly hoàn toàn giữa In1.Cu (GND) và In2.Cu (Power) — Tổng độ dày bo ≈ 1.60 mm"),
-    ("L3 — In2.Cu (Split Power Plane)", "35 µm (1 oz)", (205, 132, 30), (255, 255, 255), 58, "100% MẶT PHẲNG NGUỒN THUẦN (+3V3: 2.135,5 mm² | +5V: 623,5 mm², khe tách 0.80 mm, 0 tín hiệu)"),
+    ("L3 — In2.Cu (Split Power Plane)", "35 µm (1 oz)", (205, 132, 30), (255, 255, 255), 58, "100% MẶT PHẲNG NGUỒN THUẦN (+3V3: 2.128,3 mm² | +5V: 614,6 mm², khe tách 0.80 mm, 0 tín hiệu)"),
     ("Prepreg FR4 (εr ≈ 4.2–4.5)", "0.20 mm", (222, 210, 165), (45, 40, 20), 46, "Mặt phẳng tham chiếu liền mạch cho cặp vi sai USB_DN/USB_DP trên B.Cu (lệch dài 0.67 mm ≤ 7.5 mm)"),
-    ("L4 — B.Cu (Bottom Signal + USB)", "35 µm (1 oz)", (45, 105, 185), (255, 255, 255), 54, "541 đoạn mạch • Cặp vi sai USB 90 Ω (w=0.25, s=0.20) • Linh kiện SMD nhỏ gọn & JP1 • Đổ GND 1789.8 mm²"),
-    ("Solder Mask (Bottom)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "In lụa tên bo YOLO UNO v1.0, hướng dẫn Jumper A0: 1-2=3V3 2-3=5V"),
+    ("L4 — B.Cu (Bottom Signal + USB)", "35 µm (1 oz)", (45, 105, 185), (255, 255, 255), 54, "595 đoạn mạch • Cặp vi sai USB 90 Ω • PTC F1 + Tụ C19–C30 + JP1 • Đổ GND 1643.0 mm²"),
+    ("Solder Mask (Bottom)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "In lụa tên bo YOLO UNO v1.1, F1 PTC & hướng dẫn Jumper A0: 1-2=3V3 2-3=5V"),
 ]
 
 yy = 115
@@ -308,7 +308,7 @@ for name, thk, bg, fg, h_px, desc in layers_spec:
 # Footer note
 sd.rounded_rectangle([45, yy + 22, SW - 45, SH - 20], radius=8, fill=(238, 246, 255), outline=(30, 95, 175), width=2)
 sd.text((SW // 2, (yy + 22 + SH - 20) // 2),
-        "Luật thiết kế IPC-2221 Class 2: Trace/Space min 0.15 mm (dùng 0.18 mm) • Via 0.60/0.30 mm (229 via) • Edge clearance ≥ 0.45 mm • DRC: 0 Lỗi / 0 Chưa nối",
+        "Luật thiết kế IPC-2221 Class 2: Trace/Space min 0.15 mm (dùng 0.18 mm) • Via 0.60/0.30 mm (257 via) • Edge clearance ≥ 0.45 mm • DRC: 0 Lỗi / 0 Chưa nối",
         fill=(20, 60, 120), font=get_font(18, bold=True), anchor="mm")
 si.save(os.path.join(OUT, "fig16_pcb_4layer_stackup_diagram.png"))
 print("  Saved fig16_pcb_4layer_stackup_diagram.png")
@@ -367,7 +367,7 @@ kd.text((KW // 2, 48), "QUY TRÌNH THIẾT KẾ MẠCH YOLO UNO TRÊN KICAD 10.0
 
 steps = [
     ("8.1 Khởi tạo Project", (30, 95, 175), ["• Cài KiCad 10.0.8", "• Tạo YoloUNO.kicad_pro", "• Cấu trúc thư mục chuẩn", "  hardware/ + libraries/", "• Tự chứa sym & fp tables"]),
-    ("8.2 Thư viện Linh kiện", (138, 43, 150), ["• YoloUNO.kicad_sym (32)", "• YoloUNO.pretty (28 fp)", "• Kiểm tra footprint vs", "  datasheet (SOT-583, USB-C)", "• Gắn mô hình 3D STEP"]),
+    ("8.2 Thư viện Linh kiện", (138, 43, 150), ["• YoloUNO.kicad_sym (33)", "• YoloUNO.pretty (30 fp)", "• Kiểm tra footprint vs", "  datasheet (SOT-583, 1812)", "• Gắn mô hình 3D STEP"]),
     ("8.3 Vẽ Schematic & ERC", (28, 128, 72), ["• 5 trang phân cấp A3", "• Hierarchical labels", "• Gán MPN & LCSC đầy đủ", "• Chạy ERC: 0 Errors,", "  0 Warnings (Exit = 0)"]),
     ("8.4 Chuyển PCB & Rules", (210, 110, 20), ["• Update PCB from Sch", "• Edge.Cuts UNO R3", "  (68.58 × 53.34 mm)", "• Stack-up 4 lớp FR4", "• Rules IPC-2221 Class 2"]),
     ("8.5 Layout, Route & DRC", (185, 50, 35), ["• Anten ESP32 mép Tây", "• Buck xa anten >52 mm", "• USB 90Ω + Servo 1.3mm", "• In1 GND / In2 +3V3,+5V", "• DRC: 0/0/0 (Exit = 0)"]),
