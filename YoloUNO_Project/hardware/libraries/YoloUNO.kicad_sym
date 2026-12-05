@@ -916,7 +916,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "MF-MSMF110-16X-2"
+	(symbol "MF-MSMF250-16X-2"
 		(pin_numbers
 			(hide yes)
 		)
@@ -1004,7 +1004,7 @@
 				)
 			)
 		)
-		(symbol "MF-MSMF110-16X-2_0_1"
+		(symbol "MF-MSMF250-16X-2_0_1"
 			(polyline
 				(pts
 					(xy -1.524 2.54)
@@ -1045,7 +1045,7 @@
 				)
 			)
 		)
-		(symbol "MF-MSMF110-16X-2_1_1"
+		(symbol "MF-MSMF250-16X-2_1_1"
 			(pin passive line
 				(at 0 3.81 270)
 				(length 1.27)

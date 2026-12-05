@@ -284,7 +284,7 @@ SYMBOL_DEFS_SPEC = [
     ("power", "VBUS", "YoloUNO", "VBUS", "", False),
     ("power", "PWR_FLAG", "YoloUNO", "PWR_FLAG", "", False),
     ("Connector", "Barrel_Jack_Switch", "YoloUNO", "PJ-002A_BarrelJack", "YoloUNO:BarrelJack_CUI_PJ-102AH_Horizontal", False),
-    ("Device", "Polyfuse", "YoloUNO", "MF-MSMF110-16X-2", "YoloUNO:Fuse_1812_4532Metric", False),
+    ("Device", "Polyfuse", "YoloUNO", "MF-MSMF250-16X-2", "YoloUNO:Fuse_1812_4532Metric", False),
     ("Device", "D_TVS", "YoloUNO", "SMBJ15CA", "YoloUNO:D_SMB", False),
     ("Transistor_FET", "AO3401A", "YoloUNO", "AO3407A", "YoloUNO:SOT-23-3", False),
     ("Device", "D_Zener", "YoloUNO", "BZT52C10", "YoloUNO:D_SOD-123", False),
@@ -674,8 +674,8 @@ class SheetBuilder:
             [
                 "title_block",
                 ["title", q(self.title)],
-                ["date", q("2026-12-02")],
-                ["rev", q("1.1")],
+                ["date", q("2026-12-05")],
+                ["rev", q("1.2")],
                 ["company", q("HCMUT - CO2037 Electronic Devices & Circuits")],
                 ["comment", "1", q("Board: Yolo UNO Redesign (ESP32-S3-WROOM-1-N16R8, 4-Layer IPC-2221)")],
                 ["comment", "2", q("12x Grove (3.3V) | QWIIC | 4x Servo GVS | USB-C + 6-12V DC Power-Mux")],
@@ -712,8 +712,8 @@ sh_per_uuid = make_uuid("inst-per")
 root = SheetBuilder("YoloUNO.kicad_sch", "Yolo UNO Redesign - System Architecture Overview", 1, is_root=True)
 root.add_box("SYSTEM HIERARCHY OVERVIEW (CO2037 PROJECT 1 - YOLO UNO REDESIGN)", 25.4, 25.4, 393.7, 185.42)
 root.add_note(
-    "Architecture Summary (Rev 1.1 - PTC Fuse & Multi-Stage Decoupling Upgrade):\n"
-    "- Sheet 2 (01_Power_Supply): 6-12V DC + PTC Resettable Fuse (MF-MSMF110/16X-2) + SMBJ15CA + AO3407A -> 5.05V/2A Sync Buck (TPS54202) + TPS2116 Power-Mux -> +5V & AP2114H-3.3 (1A + 100uF Bulk) -> +3V3\n"
+    "Architecture Summary (Rev 1.2 - 2.5A PTC, Safe Buck Float-EN, 2.0V Green LED & Multi-Stage Decoupling):\n"
+    "- Sheet 2 (01_Power_Supply): 6-12V DC + PTC Fuse (MF-MSMF250/16X-2, 2.5A/2.24A@40C) + SMBJ15CA + AO3407A -> TPS54202 (5.05V/2A, EN Float) + TPS2116 -> +5V & AP2114H-3.3 (1A + 100uF) -> +3V3\n"
     "- Sheet 3 (02_MCU_ESP32S3): ESP32-S3-WROOM-1-N16R8 (16MB Flash, 8MB Octal PSRAM, 3.3V VDD_SPI), Decoupling (22uF+1uF+100nF), EN RC Delay (10k/1uF) & BOOT (GPIO0)\n"
     "- Sheet 4 (03_USB_and_LEDs): USB Type-C 16P (5.1k Rd x2, 10uF+100nF VBUS) + USBLC6-2SC6 ESD, User LED D13 (GPIO48, 270 Ohm), WS2812B NeoPixel + SN74LV1T34 Level Shifter (GPIO45 + 10k PD)\n"
     "- Sheet 5 (04_Peripherals_and_Headers): Arduino UNO R3 Headers, 12x Grove (4 Analog, 4 Digital, 4 I2C + 10uF/100nF), QWIIC, 1.5k I2C Pull-Ups, A0 0-5V Divider (JP1), 4x Servo GVS + 470uF/100nF",
@@ -793,9 +793,9 @@ s_pwr.add_wire(45.72, j1_p3[1], 45.72, 68.58)
 s_pwr.add_junction(45.72, j1_p2[1])
 s_pwr.add_pwr("GND", 45.72, 68.58)
 
-# Resettable PTC Fuse F1 (Bourns MF-MSMF110/16X-2, 1.1A Hold / 2.2A Trip, 16V, 1812) UPSTREAM of TVS D1!
-f1 = s_pwr.place("YoloUNO:MF-MSMF110-16X-2", "F1", "MF-MSMF110/16X-2", "YoloUNO:Fuse_1812_4532Metric",
-                 57.15, j1_p1[1], rot=90, mpn="MF-MSMF110/16X-2", lcsc="C210834",
+# Resettable PTC Fuse F1 (Bourns MF-MSMF250/16X-2, 2.5A Hold @23C / 2.24A @40C, 5.0A Trip, 16V, 1812) UPSTREAM of TVS D1!
+f1 = s_pwr.place("YoloUNO:MF-MSMF250-16X-2", "F1", "MF-MSMF250/16X-2", "YoloUNO:Fuse_1812_4532Metric",
+                 57.15, j1_p1[1], rot=90, mpn="MF-MSMF250/16X-2", lcsc="C210838",
                  ref_offset=(-6.35, -6.985), val_offset=(-6.35, -4.445))
 s_pwr.add_wire(j1_p1[0], j1_p1[1], *f1.pin_xy("1"))
 s_pwr.add_label("VIN_RAW", 44.45, j1_p1[1])
@@ -888,12 +888,10 @@ for cx, cap in [(228.6, c3), (246.38, c20)]:
     s_pwr.add_junction(cx, 53.34)
     s_pwr.tie_gnd(*cap.pin_xy("2"), 3.81)
 
-r2 = s_pwr.place("YoloUNO:R", "R2", "100k", "YoloUNO:R_0603_1608Metric",
-                 264.16, 62.23, rot=0, mpn="RC0603FR-07100KL", lcsc="C25803")
-s_pwr.add_wire(264.16, 53.34, *r2.pin_xy("1"))
-s_pwr.add_junction(264.16, 53.34)
-s_pwr.add_wire(*r2.pin_xy("2"), 264.16, u1_en[1])
-s_pwr.add_wire(264.16, u1_en[1], u1_en[0], u1_en[1])
+# EN (Pin 5) left floating (No-Connect): TI TPS54202 has internal pull-up current source (float to enable)
+# and EN AbsMax = 7.0 V (< 12 V VIN_PROT), so tying EN to VIN_PROT without divider would violate AbsMax!
+s_pwr.add_nc(u1_en[0], u1_en[1])
+s_pwr.add_note("U1 EN (Pin 5): Float to enable (internal pull-up;\nEN AbsMax = 7.0V per TI SLVSDF5)", 223.52, 114.3, size=1.25)
 
 s_pwr.tie_gnd(u1_gnd[0], u1_gnd[1], 5.08)
 
@@ -1042,7 +1040,7 @@ for cx, cap in [(307.34, c25), (327.66, c9), (347.98, c10)]:
 r11 = s_pwr.place("YoloUNO:R", "R11", "470R", "YoloUNO:R_0603_1608Metric",
                   381.0, 209.55, rot=0, mpn="RC0603FR-07470RL", lcsc="C23179")
 d3 = s_pwr.place("YoloUNO:LED", "D3", "PWR_GREEN", "YoloUNO:LED_0603_1608Metric",
-                 381.0, 228.6, rot=90, mpn="19-217/GHC-YR1S2/3T", lcsc="C72043",
+                 381.0, 228.6, rot=90, mpn="19-217/G7C-AN1P2/3T", lcsc="C72042",
                  ref_offset=(3.81, -1.27), val_offset=(3.81, 1.524))
 s_pwr.add_wire(381.0, u3_vo[1], *r11.pin_xy("1"))
 s_pwr.add_wire(*r11.pin_xy("2"), *d3.pin_xy("2"))

@@ -427,7 +427,7 @@ PLACEMENT = {
 
     # --- Compact Flat SMD Passives, PTC Fuse & ICs on B.Cu (strictly clear of RF keepout X<7.5, J1 THT pads & M3 holes!) ---
     # Block 4.1 Input Protection (PTC Fuse F1 -> TVS D1 -> P-MOSFET Q1 -> D2/R1/C2/C19) directly behind J1 on B.Cu:
-    "F1": (17.90, 41.80, 180, "B"),     # Bourns MF-MSMF110/16X-2 (1812) PTC Fuse right beside J1.1 (Pad1=West VIN_RAW, Pad2=East VIN_FUSED)!
+    "F1": (17.90, 41.80, 180, "B"),     # Bourns MF-MSMF250/16X-2 (1812, 2.5A@23C/2.24A@40C) PTC Fuse right beside J1.1!
     "D1": (18.60, 46.30, 180, "B"),     # SMBJ15CA Bidirectional TVS (Pad2=East VIN_FUSED right below F1.2, Pad1=West GND!)
     "Q1": (23.20, 41.80, 0, "B"),       # AO3407A P-MOSFET (X:[21.12, 25.28], clear of F1 & C25!)
     "D2": (18.00, 38.00, 0, "B"),       # BZT52C10 10V Zener
@@ -443,11 +443,10 @@ PLACEMENT = {
     "C10": (27.60, 36.20, 0, "B"),      # 100nF LDO HF bypass
     "R11": (17.50, 11.80, 0, "B"),      # 470R PWR LED resistor right behind D3
 
-    # Block 4.2 & 4.3 Buck feedback/EN, HF caps C20/C21, Power-Mux VBUS/5V caps C22/C23/C7 on B.Cu:
+    # Block 4.2 & 4.3 Buck feedback, HF caps C20/C21, Power-Mux VBUS/5V caps C22/C23/C7 on B.Cu (R2 removed: U1.EN floats safely!):
     "C22": (57.00, 36.80, 0, "B"),      # 10uF/16V TPS2116 local VBUS decoupling
     "C23": (61.50, 36.80, 0, "B"),      # 100nF TPS2116 +5V HF bypass
     "C20": (57.00, 39.80, 0, "B"),      # 100nF/50V TPS54202 VIN HF bypass (TI §10.1)
-    "R2": (57.00, 42.50, 0, "B"),       # 100k Buck EN pull-up
     "R3": (61.50, 39.50, 0, "B"),       # 68.0k Buck FB top (on B.Cu away from L1 magnetic field!)
     "R4": (61.50, 42.00, 0, "B"),       # 9.10k Buck FB bot
     "C21": (61.50, 44.10, 0, "B"),      # 100nF 5V_BUCK output HF bypass
@@ -602,7 +601,7 @@ def add_silk_text(txt, lx, ly, size=0.85, thickness=0.14, rot=0.0, layer=pcbnew.
     board.Add(t)
 
 # Board Title & Version (placed cleanly in open silk corridors, zero overlap with PTH holes!)
-add_silk_text("YOLO UNO v1.1", 37.4, 26.8, size=1.15, thickness=0.18, rot=90, layer=pcbnew.B_SilkS)
+add_silk_text("YOLO UNO v1.2", 37.4, 26.8, size=1.15, thickness=0.18, rot=90, layer=pcbnew.B_SilkS)
 add_silk_text("ESP32-S3 CO2037 HCMUT", 39.2, 26.8, size=0.85, thickness=0.14, rot=90, layer=pcbnew.B_SilkS)
 add_silk_text("F1 PTC", 18.0, 39.6, size=0.85, thickness=0.14, rot=0, layer=pcbnew.B_SilkS)
 add_silk_text("VIN:6-12V", 2.5, 43.0, size=0.85, thickness=0.14, rot=90, layer=pcbnew.F_SilkS)

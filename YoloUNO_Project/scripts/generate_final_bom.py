@@ -25,6 +25,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 # Typical single/small-batch (10-unit) LCSC / DigiKey reference unit prices (USD)
 EST_UNIT_PRICE = {
     "PJ-002A": 0.45,
+    "MF-MSMF250/16X-2": 0.22,
     "MF-MSMF110/16X-2": 0.18,
     "SMBJ15CA": 0.08,
     "AO3407A": 0.06,
@@ -46,6 +47,7 @@ EST_UNIT_PRICE = {
     "RC0603FR-0710KL": 0.01,
     "CL21A106KOQNNNE": 0.04,
     "AP2114H-3.3TRG1": 0.28,
+    "19-217/G7C-AN1P2/3T": 0.03,
     "19-217/GHC-YR1S2/3T": 0.04,
     "RC0603FR-07470RL": 0.01,
     "ESP32-S3-WROOM-1-N16R8": 3.80,

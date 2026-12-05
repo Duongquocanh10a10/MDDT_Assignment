@@ -161,11 +161,11 @@ def draw_arrow(pts, color=(40, 50, 70), width=4, label=None, lpos=None, lcolor=N
 
 # --- TOP ROW: POWER ARCHITECTURE (RED / ORANGE / GREEN) ---
 draw_box(40, 145, 370, 325, "1. NGUỒN VÀO & BẢO VỆ",
-         ["• J1: Jack DC 5521 (6–12 V)", "• F1: MF-MSMF110/16X-2 (PTC 1.1A)", "• D1: SMBJ15CA (TVS ±15 V)", "• Q1: AO3407A + D2 10V + R1 47k", "• C1 47µF + C2 100nF + C19 10nF"],
+         ["• J1: Jack DC 5521 (6–12 V)", "• F1: MF-MSMF250/16X-2 (2.5A PTC)", "• D1: SMBJ15CA (TVS ±15 V)", "• Q1: AO3407A + D2 10V + R1 47k", "• C1 47µF + C2 100nF + C19 10nF"],
          (255, 245, 242), (185, 50, 35))
 
 draw_box(470, 145, 830, 325, "2. HẠ ÁP BUCK 5 V (500 kHz)",
-         ["• U1: TPS54202DDCR (2 A max)", "• L1: SRN6045TA 15 µH (2.9 A)", "• C3 10µF+C20 100nF; C5/C6/C21", "• R3 68k / R4 9.1k → VOUT=5.05V", "• η ≈ 88% (tổn hao 0.68 W @1A)"],
+         ["• U1: TPS54202DDCR (EN Float, 2A)", "• L1: SRN6045TA 15 µH (2.9 A)", "• C3 10µF+C20 100nF; C5/C6/C21", "• R3 68k / R4 9.1k → VOUT=5.05V", "• η ≈ 88% (tổn hao 0.68 W @1A)"],
          (255, 249, 238), (210, 110, 20))
 
 draw_box(930, 145, 1320, 325, "3. CHỌN NGUỒN POWER-PATH",
@@ -173,7 +173,7 @@ draw_box(930, 145, 1320, 325, "3. CHỌN NGUỒN POWER-PATH",
          (254, 244, 255), (138, 43, 150))
 
 draw_box(1430, 145, 1790, 325, "4. ỔN ÁP LDO 3,3 V",
-         ["• U3: AP2114H-3.3TRG1 (1.0 A)", "• SOT-223 + 22.1mm² pad + 4 via", "• C8 10µF+C24 100nF (In)", "• C25 100µF + C9 22µF + C10 100nF", "• D3 PWR LED (R11 470Ω, 2.55mA)"],
+         ["• U3: AP2114H-3.3TRG1 (1.0 A)", "• SOT-223 + 22.1mm² pad + 4 via", "• C8 10µF+C24 100nF (In)", "• C25 100µF + C9 22µF + C10 100nF", "• D3 AlGaInP 2.0V (R11 470Ω, 2.77mA)"],
          (238, 252, 243), (28, 128, 72))
 
 draw_box(1860, 145, 2160, 325, "4× SERVO GVS (+5V)",
@@ -285,14 +285,14 @@ sd.text((SW // 2, 48), "CẤU TRÚC STACK-UP PCB 4 LỚP FR4 (1,60 mm — 1 oz) 
 
 layers_spec = [
     ("Solder Mask (Top)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "Màu xanh lá chuẩn, hở pad ENIG/HASL"),
-    ("L1 — F.Cu (Top Signal + Power)", "35 µm (1 oz)", (205, 72, 52), (255, 255, 255), 54, "550 đoạn mạch • Buck SW/BOOT (0 via) • Bus Servo +5V 1.30 mm • Pad nhiệt U3 22.1 mm² • Đổ GND 1601 mm²"),
+    ("L1 — F.Cu (Top Signal + Power)", "35 µm (1 oz)", (205, 72, 52), (255, 255, 255), 54, "548 đoạn mạch • Buck SW/BOOT (0 via) • Bus Servo +5V 1.30 mm • Pad nhiệt U3 22.1 mm² • Đổ GND 1601 mm²"),
     ("Prepreg FR4 (εr ≈ 4.2–4.5)", "0.20 mm", (222, 210, 165), (45, 40, 20), 46, "Điện môi mỏng h = 0.20 mm → kiểm soát trở kháng vi sai 90 Ω (w = 0.25 mm, s = 0.20 mm)"),
-    ("L2 — In1.Cu (Solid GND Plane)", "35 µm (1 oz)", (42, 138, 86), (255, 255, 255), 58, "100% MẶT PHẲNG GND LIỀN MẠCH (2.831,3 mm², 0 đoạn tín hiệu) • Vùng cấm đồng anten ESP32-S3"),
+    ("L2 — In1.Cu (Solid GND Plane)", "35 µm (1 oz)", (42, 138, 86), (255, 255, 255), 58, "100% MẶT PHẲNG GND LIỀN MẠCH (2.832,2 mm², 0 đoạn tín hiệu) • Vùng cấm đồng anten ESP32-S3"),
     ("Core FR4 (Lõi trung tâm)", "1.06 mm", (195, 182, 132), (45, 40, 20), 96, "Lõi FR4 cứng cách ly hoàn toàn giữa In1.Cu (GND) và In2.Cu (Power) — Tổng độ dày bo ≈ 1.60 mm"),
-    ("L3 — In2.Cu (Split Power Plane)", "35 µm (1 oz)", (205, 132, 30), (255, 255, 255), 58, "100% MẶT PHẲNG NGUỒN THUẦN (+3V3: 2.128,3 mm² | +5V: 614,6 mm², khe tách 0.80 mm, 0 tín hiệu)"),
+    ("L3 — In2.Cu (Split Power Plane)", "35 µm (1 oz)", (205, 132, 30), (255, 255, 255), 58, "100% MẶT PHẲNG NGUỒN THUẦN (+3V3: 2.128,3 mm² | +5V: 615,5 mm², khe tách 0.80 mm, 0 tín hiệu)"),
     ("Prepreg FR4 (εr ≈ 4.2–4.5)", "0.20 mm", (222, 210, 165), (45, 40, 20), 46, "Mặt phẳng tham chiếu liền mạch cho cặp vi sai USB_DN/USB_DP trên B.Cu (lệch dài 0.67 mm ≤ 7.5 mm)"),
-    ("L4 — B.Cu (Bottom Signal + USB)", "35 µm (1 oz)", (45, 105, 185), (255, 255, 255), 54, "595 đoạn mạch • Cặp vi sai USB 90 Ω • PTC F1 + Tụ C19–C30 + JP1 • Đổ GND 1643.0 mm²"),
-    ("Solder Mask (Bottom)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "In lụa tên bo YOLO UNO v1.1, F1 PTC & hướng dẫn Jumper A0: 1-2=3V3 2-3=5V"),
+    ("L4 — B.Cu (Bottom Signal + USB)", "35 µm (1 oz)", (45, 105, 185), (255, 255, 255), 54, "587 đoạn mạch • Cặp vi sai USB 90 Ω • PTC F1 (2.5A) + Tụ C19–C30 + JP1 • Đổ GND 1651.3 mm²"),
+    ("Solder Mask (Bottom)", "0.02 mm", (45, 115, 65), (255, 255, 255), 26, "In lụa tên bo YOLO UNO v1.2, F1 PTC & hướng dẫn Jumper A0: 1-2=3V3 2-3=5V"),
 ]
 
 yy = 115
@@ -308,7 +308,7 @@ for name, thk, bg, fg, h_px, desc in layers_spec:
 # Footer note
 sd.rounded_rectangle([45, yy + 22, SW - 45, SH - 20], radius=8, fill=(238, 246, 255), outline=(30, 95, 175), width=2)
 sd.text((SW // 2, (yy + 22 + SH - 20) // 2),
-        "Luật thiết kế IPC-2221 Class 2: Trace/Space min 0.15 mm (dùng 0.18 mm) • Via 0.60/0.30 mm (257 via) • Edge clearance ≥ 0.45 mm • DRC: 0 Lỗi / 0 Chưa nối",
+        "Luật thiết kế IPC-2221 Class 2: Trace/Space min 0.15 mm (dùng 0.18 mm) • Via 0.60/0.30 mm (256 via) • Edge clearance ≥ 0.45 mm • DRC: 0 Lỗi / 0 Chưa nối",
         fill=(20, 60, 120), font=get_font(18, bold=True), anchor="mm")
 si.save(os.path.join(OUT, "fig16_pcb_4layer_stackup_diagram.png"))
 print("  Saved fig16_pcb_4layer_stackup_diagram.png")

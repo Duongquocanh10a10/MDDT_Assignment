@@ -1,6 +1,6 @@
 Designator,Quantity,Value,Description,Footprint,Manufacturer,MPN,LCSC_Part,Block,Datasheet_Source
 J1,1,PJ-002A (6-12V),DC Barrel Jack 5.5x2.1mm THT (6-12V Input),YoloUNO:BarrelJack_CUI_PJ-102AH_Horizontal,CUI Devices,PJ-002A,C720477,4.1 Input Power & Protection,CUI Devices PJ-002A Datasheet
-F1,1,MF-MSMF110/16X-2,Resettable PTC Fuse 1812 1.1A Hold / 2.2A Trip 16V Overcurrent Protection,YoloUNO:Fuse_1812_4532Metric,Bourns,MF-MSMF110/16X-2,C210834,4.1 Input Power & Protection,Bourns MF-MSMF Series Datasheet
+F1,1,MF-MSMF250/16X-2,Resettable PTC Fuse 1812 2.5A Hold @23C (2.24A @40C) / 5.0A Trip 16V Overcurrent Protection,YoloUNO:Fuse_1812_4532Metric,Bourns,MF-MSMF250/16X-2,C210838,4.1 Input Power & Protection,Bourns MF-MSMF Series Datasheet
 D1,1,SMBJ15CA,Bidirectional TVS Diode 15V Standoff 600W Surge Clamp,YoloUNO:D_SMB,Littelfuse,SMBJ15CA,C123785,4.1 Input Power & Protection,Littelfuse SMBJ Series Datasheet
 Q1,1,AO3407A,"P-Channel MOSFET -30V +/-20V VGS -4.3A RDS(on)<=48mOhm Reverse-Polarity Ideal Diode",YoloUNO:SOT-23-3,Alpha & Omega Semiconductor,AO3407A,C347475,4.1 Input Power & Protection,AOS AO3407A Datasheet
 D2,1,BZT52C10 (10V),Zener Diode 10V 500mW Gate-Source Clamp for Q1,YoloUNO:D_SOD-123,Diodes Incorporated,BZT52C10-7-F,C81598,4.1 Input Power & Protection,Diodes Inc. BZT52C Series Datasheet
@@ -12,7 +12,6 @@ U1,1,TPS54202DDCR,4.5-28V Input 2A Synchronous Step-Down Buck Converter 500kHz V
 C3,1,10uF/25V X5R,MLCC Capacitor 0805 Buck Input Ceramic Cap,YoloUNO:C_0805_2012Metric,Murata,GRM21BR61E106KA73L,C15850,4.2 5V Buck Converter,Murata GRM21BR61E106KA73 Datasheet
 "C4, C20, C21",3,100nF 50V X7R,MLCC Capacitor 0603 Buck Bootstrap (C4) + VIN/5V_BUCK HF Bypass (TI Sec 10.1),YoloUNO:C_0603_1608Metric,Samsung Electro-Mechanics,CL10B104KB8NNNC,C1591,4.2 5V Buck Converter,Samsung CL10B104KB8NNNC Datasheet
 L1,1,15uH (SRN6045),Shielded Power Inductor Isat>=2.9A Irms>=2.5A DCR~65mOhm 6x6mm,YoloUNO:L_Bourns_SRN6045TA,Bourns,SRN6045TA-150M,C169400,4.2 5V Buck Converter,Bourns SRN6045TA Datasheet
-R2,1,100k 1%,Thick Film Resistor 0603 Buck EN Pull-Up,YoloUNO:R_0603_1608Metric,Yageo,RC0603FR-07100KL,C25803,4.2 5V Buck Converter,Yageo RC0603 Datasheet
 R3,1,68.0k 1%,Thick Film Resistor 0603 Buck Feedback Top,YoloUNO:R_0603_1608Metric,Yageo,RC0603FR-0768KL,C23231,4.2 5V Buck Converter,Yageo RC0603 Datasheet
 R4,1,9.10k 1%,Thick Film Resistor 0603 Buck Feedback Bottom,YoloUNO:R_0603_1608Metric,Yageo,RC0603FR-079K1L,C23268,4.2 5V Buck Converter,Yageo RC0603 Datasheet
 "C5, C6",2,22uF/16V X5R,MLCC Capacitor 0805 Buck Output Filter (Parallel),YoloUNO:C_0805_2012Metric,Murata,GRM21BR61C226ME44L,C45783,4.2 5V Buck Converter,Murata GRM21BR61C226ME44 Datasheet
@@ -26,8 +25,8 @@ C8,1,10uF/16V X5R,MLCC Capacitor 0805 LDO Input Decoupling,YoloUNO:C_0805_2012Me
 C25,1,100uF/10V Tantalum,Solid SMD Tantalum Bulk Cap Case-B 3528 +3V3 Wi-Fi Burst Reservoir (1.9mm low-profile),YoloUNO:CP_EIA-3528-21_Kemet-B,Kyocera AVX,TAJB107M010RNJ,C16133,4.4 3.3V LDO Regulator,Kyocera AVX TAJ Series Datasheet
 C9,1,22uF/16V X5R,MLCC Capacitor 0805 LDO Output Decoupling,YoloUNO:C_0805_2012Metric,Murata,GRM21BR61C226ME44L,C45783,4.4 3.3V LDO Regulator,Murata GRM21BR61C226ME44 Datasheet
 "C10, C24",2,100nF 50V X7R,MLCC Capacitor 0603 LDO Output (C10) & Input (C24) HF Bypass,YoloUNO:C_0603_1608Metric,Samsung Electro-Mechanics,CL10B104KB8NNNC,C1591,4.4 3.3V LDO Regulator,Samsung CL10B104KB8NNNC Datasheet
-D3,1,PWR_GREEN,0603 SMD Green LED Power Indicator (+3V3),YoloUNO:LED_0603_1608Metric,Everlight Electronics,19-217/GHC-YR1S2/3T,C72043,4.4 3.3V LDO Regulator,Everlight 19-217/GHC Datasheet
-R11,1,470R 1%,Thick Film Resistor 0603 PWR LED Current Limiting (2.55mA),YoloUNO:R_0603_1608Metric,Yageo,RC0603FR-07470RL,C23179,4.4 3.3V LDO Regulator,Yageo RC0603 Datasheet
+D3,1,PWR_GREEN,0603 SMD Yellow-Green AlGaInP LED 574nm VF=2.0V typ Power Indicator (+3V3),YoloUNO:LED_0603_1608Metric,Everlight Electronics,19-217/G7C-AN1P2/3T,C72042,4.4 3.3V LDO Regulator,Everlight 19-217/G7C Datasheet
+R11,1,470R 1%,Thick Film Resistor 0603 PWR LED Current Limiting (2.77mA @ VF=2.0V),YoloUNO:R_0603_1608Metric,Yageo,RC0603FR-07470RL,C23179,4.4 3.3V LDO Regulator,Yageo RC0603 Datasheet
 U4,1,ESP32-S3-WROOM-1-N16R8,Dual-Core Xtensa LX7 240MHz Wi-Fi/BLE 5 16MB Flash 8MB Octal PSRAM PCB Ant,YoloUNO:ESP32-S3-WROOM-1,Espressif Systems,ESP32-S3-WROOM-1-N16R8,C2913202,4.5 MCU ESP32-S3,Espressif ESP32-S3-WROOM-1 Datasheet
 C11,1,22uF/16V X5R,MLCC Capacitor 0805 MCU 3V3 Bulk Decoupling,YoloUNO:C_0805_2012Metric,Murata,GRM21BR61C226ME44L,C45783,4.5 MCU ESP32-S3,Murata GRM21BR61C226ME44 Datasheet
 C12,1,100nF 50V X7R,MLCC Capacitor 0603 MCU 3V3 HF Bypass,YoloUNO:C_0603_1608Metric,Samsung Electro-Mechanics,CL10B104KB8NNNC,C1591,4.5 MCU ESP32-S3,Samsung CL10B104KB8NNNC Datasheet
